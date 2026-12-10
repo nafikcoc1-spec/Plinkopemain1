@@ -132,13 +132,12 @@ body{background:radial-gradient(ellipse at 50% -20%,#24334b 0,transparent 48%),v
 <!-- ==================== HALAMAN LOGIN TERPADU ==================== -->
 <section id="authView">
  <div class="auth-shell">
-  <div class="brand"><div class="brand-mark">✦</div><span>PLINKO<span style="color:#ffbd4a">+</span> ARCADE</span></div>
+  <div class="brand"><div class="brand-mark">✦</div><span>PLINKO<span style="color:#ffbd4a">+</span> By Nafik</span></div>
   <div class="auth-card">
    <div class="auth-kicker">WELCOME BACK</div><h1 id="authTitle">Masuk akun</h1>
-   <p class="auth-sub" id="authSub">Masuk dan lanjutkan permainan virtualmu.</p>
+   <p class="auth-sub" id="authSub">Masuk dan Lanjutkan Permainan Virtualmu</p>
    <form id="authForm">
-    <div class="form-field"><label for="userInput">USERNAME</label><input id="userInput" autocomplete="username" placeholder="Username saat daftar" minlength="3"></div>
-    <div class="form-field"><label for="emailInput">EMAIL</label><input id="emailInput" type="email" autocomplete="email" placeholder="nama@email.com" required></div>
+    <div class="form-field"><label for="userInput">USERNAME</label><input id="userInput" autocomplete="username" placeholder="Masukkan username" minlength="3" required></div>
     <div class="form-field"><label for="passInput">PASSWORD</label><input id="passInput" type="password" autocomplete="current-password" placeholder="Masukkan password" minlength="4" required></div>
     <div class="auth-meta"><label class="remember"><input id="rememberMe" type="checkbox" checked> Ingat saya</label><button class="text-btn" type="button" id="forgotBtn">Lupa password?</button></div>
     <button class="primary-auth" id="authSubmit" type="submit">LOGIN SEKARANG →</button>
@@ -328,8 +327,7 @@ body{background:radial-gradient(ellipse at 50% -20%,#24334b 0,transparent 48%),v
 
 <script type="module">
 import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import { getDatabase, ref, set, get, onValue } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getDatabase, ref, set, onValue } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
 (()=>{
 'use strict';
@@ -347,7 +345,7 @@ const multipliers={
 
 let username='',account=null,mode='login',risk='high',busy=0,auto=false,sound=false,modalMode='deposit',lastHitSlot=-1;
 let activeTab='transactions',toastTimer=null,selectedBanUser='';
-let dbRefUsers=null,dbRefTx=null,cloudEnabled=false,unsubUsers=null,unsubTx=null,fbAuth=null,fbDb=null,authUid=null;
+let dbRefUsers=null,dbRefTx=null,cloudEnabled=false,unsubUsers=null,unsubTx=null;
 
 const canvas=$('board'),ctx=canvas.getContext('2d'),W=580,H=440;
 const ROWS=8,COL_STEP=58,ROW_STEP=44,START_Y=70;
@@ -367,7 +365,6 @@ function writeLocalTx(list){try{localStorage.setItem(TX_KEY,JSON.stringify(list)
 
 function users(){return readLocalUsers()}
 function saveUsers(obj){
- Object.values(obj||{}).forEach(v=>{if(v&&typeof v==='object')delete v.password;});
  writeLocalUsers(obj);
  if(cloudEnabled && dbRefUsers)set(dbRefUsers,obj).catch(()=>{});
 }
@@ -435,28 +432,50 @@ function readDbConfig(){
 function connectCloudFromConfig(){
  if(typeof unsubUsers==='function'){unsubUsers();unsubUsers=null;}
  if(typeof unsubTx==='function'){unsubTx();unsubTx=null;}
- const cfg={apiKey:'AIzaSyAJ21wSnE9BYlvUrY3_VmpwJDPfJq3DNlc',authDomain:'plinkopemain.firebaseapp.com',databaseURL:'https://plinkopemain-default-rtdb.asia-southeast1.firebasedatabase.app',projectId:'plinkopemain',storageBucket:'plinkopemain.firebasestorage.app',messagingSenderId:'926100704880',appId:'1:926100704880:web:c30dac8dd72a2418f3aeb5',measurementId:'G-ZZEB861KLF'};
+ dbRefUsers=null;dbRefTx=null;cloudEnabled=false;
+
+ const cfg=readDbConfig();
+ const url=(cfg.databaseURL||'').trim();
+ if(!url || !url.startsWith('http')){
+  $('cloudPill').textContent='LOKAL';
+  $('syncStatusText').textContent='MENYAMBUNG KE FIREBASE • Gunakan username dan password yang sama di HP lain.';
+  $('admSyncTag').textContent='MODE LOKAL • WIN TARGET & WALLET CONTROL PANEL';
+  return;
+ }
+
  try{
   const appName='plinko_cloud_app';
-  const app=getApps().find(a=>a.name===appName)||initializeApp(cfg,appName);
-  fbAuth=getAuth(app);fbDb=getDatabase(app);
-  dbRefUsers=ref(fbDb,`${DB_ROOT}/users`);dbRefTx=ref(fbDb,`${DB_ROOT}/transactions`);
+  const existing=getApps().find(a=>a.name===appName);
+  const app=existing || initializeApp({
+   apiKey:(cfg.apiKey||'AIzaSyDemoKey').trim(),
+   databaseURL:url,
+   projectId:(cfg.projectId||'plinko-sync').trim()
+  },appName);
+  const db=getDatabase(app);
+  dbRefUsers=ref(db,`${DB_ROOT}/users`);
+  dbRefTx=ref(db,`${DB_ROOT}/transactions`);
   cloudEnabled=true;
-  $('cloudPill').textContent='FIREBASE AUTH';
-  $('syncStatusText').textContent='FIREBASE SIAP • Daftar/login dengan email dan password untuk sinkron lintas HP.';
-  $('admSyncTag').textContent='FIREBASE AUTH AKTIF • DATA VIRTUAL';
-  unsubUsers=onValue(dbRefUsers,snap=>{const val=snap.val();writeLocalUsers((val&&typeof val==='object')?val:{});syncActiveViewFromData();},err=>{cloudEnabled=false;$('syncStatusText').textContent='Database belum bisa dibaca: '+err.message;});
-  unsubTx=onValue(dbRefTx,snap=>{const val=snap.val();writeLocalTx(Array.isArray(val)?val:(val&&typeof val==='object'?Object.values(val):[]));syncActiveViewFromData();},()=>{});
-  onAuthStateChanged(fbAuth,async user=>{
-   authUid=user?.uid||null;
-   if(!user){if(username && username!=='admin'){username='';account=null;showAuth();}return;}
-   try{
-    const snap=await get(dbRefUsers);const all=snap.val()||{};
-    const entry=Object.entries(all).find(([k,v])=>v&&v.uid===user.uid);
-    if(entry){username=entry[0];account=normalizeAccount(entry[1]);showGame();}
-   }catch(err){setAuthMsg('Gagal memuat akun: '+err.message);}
+
+  $('cloudPill').textContent='ONLINE SYNC';
+  $('syncStatusText').textContent='FIREBASE AKTIF • Data akun disinkronkan lintas HP (saldo virtual).';
+  $('admSyncTag').textContent='ONLINE SYNC AKTIF • WIN TARGET & WALLET CONTROL PANEL';
+
+  unsubUsers=onValue(dbRefUsers,snap=>{
+   const val=snap.val();
+   const obj=(val&&typeof val==='object')?val:{};
+   writeLocalUsers(obj);
+   syncActiveViewFromData();
   });
- }catch(e){cloudEnabled=false;$('cloudPill').textContent='OFFLINE';$('syncStatusText').textContent='Firebase gagal dimulai: '+e.message;}
+  unsubTx=onValue(dbRefTx,snap=>{
+   const val=snap.val();
+   const list=Array.isArray(val)?val:(val&&typeof val==='object'?Object.values(val):[]);
+   writeLocalTx(list);
+   syncActiveViewFromData();
+  });
+ }catch(e){
+  cloudEnabled=false;
+  $('cloudPill').textContent='LOKAL';
+ }
 }
 
 $('openDbConfigBtn').onclick=()=>{
@@ -553,34 +572,54 @@ function toggleAuth(){
 $('switchAuth').onclick=toggleAuth;
 $('forgotBtn').onclick=()=>setAuthMsg('Hubungi pengelola aplikasi untuk reset password.');
 
-$('authForm').addEventListener('submit',async e=>{
+$('authForm').addEventListener('submit',e=>{
  e.preventDefault();
- const u=$('userInput').value.trim(),email=$('emailInput').value.trim().toLowerCase(),p=$('passInput').value;
- if(u.toLowerCase()===ADMIN_USER && mode==='login' && p===ADMIN_PASSWORD){sessionStorage.setItem('plinko_admin_session','1');localStorage.removeItem(SESSION_KEY);$('passInput').value='';showAdminDashboard();return;}
- if(mode==='register' && u.length<3){setAuthMsg('Username minimal 3 karakter.');return;}
- if(!email || p.length<6){setAuthMsg('Masukkan email valid dan password minimal 6 karakter.');return;}
- if(!cloudEnabled||!fbAuth||!dbRefUsers){setAuthMsg('Firebase belum tersambung. Periksa koneksi dan konfigurasi.');return;}
- const btn=$('authSubmit');btn.classList.add('loading');btn.textContent=mode==='register'?'MEMBUAT AKUN…':'LOGIN…';
- try{
+ const u=$('userInput').value.trim(),p=$('passInput').value;
+ if(u.length<3||p.length<4){setAuthMsg('Username minimal 3 dan password minimal 4 karakter.');return}
+ const btn=$('authSubmit');btn.classList.add('loading');btn.textContent=mode==='login'?'MEMERIKSA AKUN…':'MENYIAPKAN AKUN…';
+
+ setTimeout(()=>{
   if(mode==='register'){
-   const exists=await get(dbRefUsers);const all=exists.val()||{};
-   if(all[u])throw new Error('Username sudah digunakan.');
-   const cred=await createUserWithEmailAndPassword(fbAuth,email,p);
-   const fresh=normalizeAccount({uid:cred.user.uid,email,displayName:u,balance:DEFAULT_BALANCE,totalDeposited:0,normalPeakBalance:DEFAULT_BALANCE,createdAt:new Date().toISOString(),redeemedCodes:[],totalWager:0,totalPaid:0,history:[],adminRtp:60,winTarget:0,winProgress:0,targetBaseBalance:0});
-   all[u]=fresh;Object.values(all).forEach(v=>{if(v&&typeof v==='object')delete v.password;});await set(dbRefUsers,all);username=u;account=fresh;showGame();setAuthMsg('Akun berhasil dibuat.',true);
-  }else{
-   const cred=await signInWithEmailAndPassword(fbAuth,email,p);
-   const snap=await get(dbRefUsers);const all=snap.val()||{};
-   const entry=Object.entries(all).find(([k,v])=>v&&v.uid===cred.user.uid);
-   if(!entry){await signOut(fbAuth);throw new Error('Profil pemain tidak ditemukan. Daftar akun baru atau hubungi admin.');}
-   username=entry[0];account=normalizeAccount(entry[1]);
-   if(getBanRemainingMs(account)>0){await signOut(fbAuth);username='';account=null;throw new Error(getBanMessage(entry[1]));}
-   if(account.banUntil){account.banUntil=null;account.banReason='';}
-   showGame();
+   if(u.toLowerCase()===ADMIN_USER){
+    setAuthMsg('Username tidak tersedia.');
+    btn.classList.remove('loading');btn.textContent='BUAT AKUN →';return;
+   }
+   let all=users();
+   if(all[u]){setAuthMsg('Username sudah digunakan.');btn.classList.remove('loading');btn.textContent='BUAT AKUN →';return}
+   all[u]=normalizeAccount({password:p,balance:DEFAULT_BALANCE,totalDeposited:DEFAULT_BALANCE,normalPeakBalance:DEFAULT_BALANCE,createdAt:new Date().toISOString(),redeemedCodes:[],totalWager:0,totalPaid:0,history:[],adminRtp:60,winTarget:0,winProgress:0,targetBaseBalance:0});
+   saveUsers(all);toggleAuth();$('userInput').value=u;$('passInput').value='';setAuthMsg('Akun berhasil dibuat. Silakan login.',true);
+   btn.classList.remove('loading');
+   return;
   }
-  $('passInput').value='';
- }catch(err){setAuthMsg(err.code==='auth/email-already-in-use'?'Email sudah terdaftar.':err.code==='auth/invalid-credential'?'Email atau password salah.':err.code==='auth/weak-password'?'Password minimal 6 karakter.':err.code==='auth/invalid-email'?'Format email tidak valid.':(err.message||'Login gagal.'));}
- finally{btn.classList.remove('loading');btn.textContent=mode==='login'?'LOGIN SEKARANG →':'BUAT AKUN →';}
+
+  if(u===ADMIN_USER && p===ADMIN_PASSWORD){
+   sessionStorage.setItem('plinko_admin_session','1');
+   localStorage.removeItem(SESSION_KEY);
+   btn.classList.remove('loading');
+   btn.textContent='LOGIN SEKARANG →';
+   $('passInput').value='';
+   setAuthMsg('');
+   showAdminDashboard();
+   return;
+  }
+
+  let all=users();
+  if(!all[u]||all[u].password!==p){
+   setAuthMsg('Username atau password tidak cocok.');
+   btn.classList.remove('loading');btn.textContent='LOGIN SEKARANG →';return;
+  }
+  const checkAcc=normalizeAccount(all[u]);
+  if(getBanRemainingMs(checkAcc)>0){
+   all[u]=checkAcc;saveUsers(all);
+   setAuthMsg(getBanMessage(checkAcc));
+   btn.classList.remove('loading');btn.textContent='LOGIN SEKARANG →';return;
+  }
+  if(checkAcc.banUntil){checkAcc.banUntil=null;checkAcc.banReason='';}
+  username=u;account=checkAcc;all[u]=account;saveUsers(all);
+  localStorage.setItem(SESSION_KEY,JSON.stringify({username:u,remember:$('rememberMe').checked}));
+  btn.classList.remove('loading');btn.textContent='LOGIN SEKARANG →';
+  showGame();
+ },400);
 });
 
 /* PLAYER MODALS & CONTROLS */
@@ -605,9 +644,23 @@ function restoreSession(){
   showAdminDashboard();
   return true;
  }
+ try{
+  const s=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');
+  if(s&&s.username){
+   const a=loadAccount(s.username);
+   if(a){
+    if(getBanRemainingMs(a)>0){
+     localStorage.removeItem(SESSION_KEY);
+     setAuthMsg(getBanMessage(a));
+     return false;
+    }
+    username=s.username;account=a;showGame();return true;
+   }
+  }
+ }catch(e){}
  return false;
 }
-function persist(){saveAccount();}
+function persist(){saveAccount();if(username)localStorage.setItem(SESSION_KEY,JSON.stringify({username,remember:true}))}
 function refreshUI(){
  if(!account)return;
  $('balanceText').textContent=fmt(account.balance);
@@ -959,7 +1012,7 @@ function renderTransactions(){
 
 $('autoBtn').onclick=()=>{auto=!auto;$('autoBtn').textContent=auto?'Ⅱ AUTO: ON':'▶ AUTO: OFF';if(auto&&!busy)dropBall()};
 $('soundBtn').onclick=()=>{sound=!sound;$('soundBtn').textContent='♫ Suara: '+(sound?'ON':'OFF');setGameMsg('Audio belum diaktifkan pada versi ini.')};
-$('logoutBtn').onclick=async()=>{if(busy){setGameMsg('Tunggu bola selesai sebelum keluar.');return}persist();try{if(fbAuth)await signOut(fbAuth)}catch(e){}localStorage.removeItem(SESSION_KEY);username='';account=null;closeAllModals();showAuth();$('passInput').value='';setAuthMsg('Kamu sudah keluar.',true)};
+$('logoutBtn').onclick=()=>{if(busy){setGameMsg('Tunggu bola selesai sebelum keluar.');return}persist();localStorage.removeItem(SESSION_KEY);username='';account=null;closeAllModals();showAuth();$('passInput').value='';setAuthMsg('Kamu sudah keluar.',true)};
 
 /* ==================== LOGIKA ADMIN DASHBOARD ==================== */
 function showToast(msg){
