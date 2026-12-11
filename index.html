@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090b11">
+<title>PLINKO+ Arcade</title>
+<style>
+:root{--bg:#090b11;--panel:#141923;--panel2:#1b2330;--line:#293344;--muted:#8f9bad;--text:#f4f7fb;--gold:#ffbd4a;--orange:#ff7a32;--green:#16d878;--red:#ff5d68;--blue:#64b5ff}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.hidden{display:none!important}
+body{background:radial-gradient(ellipse at 50% -20%,#24334b 0,transparent 48%),var(--bg)}
+
+/* AUTH VIEW (PEMAIN & ADMIN RAHASIA) */
+#authView{min-height:100svh;display:grid;place-items:center;padding:24px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 12% 15%,#145e65aa,transparent 38%),radial-gradient(ellipse at 90% 88%,#a34b36aa,transparent 38%),linear-gradient(145deg,#101a2a,#11111b 60%,#251a27)}
+#authView:before,#authView:after{content:"";position:absolute;width:360px;height:360px;border:1px solid #ffffff13;border-radius:50%;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff05;pointer-events:none}
+#authView:before{top:-190px;right:-130px}#authView:after{bottom:-240px;left:-160px}
+.auth-shell{width:min(100%,440px);position:relative;z-index:1}
+.brand{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:20px;font-size:25px;font-weight:950;letter-spacing:-1px}
+.brand-mark{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#ffd36c,#ff7938);color:#17151a;box-shadow:0 8px 25px #ff9d3c55;font-size:23px}
+.auth-card{border:1px solid #ffffff20;background:linear-gradient(145deg,#ffffff14,#ffffff08);backdrop-filter:blur(24px);border-radius:26px;padding:30px 27px;box-shadow:0 28px 90px #0008}
+.auth-kicker{text-align:center;color:#ffca70;text-transform:uppercase;font-size:11px;font-weight:800;letter-spacing:2.2px}
+.auth-card h1{text-align:center;font-size:34px;letter-spacing:-1.2px;margin:8px 0 7px}
+.auth-sub{text-align:center;color:#b8c1cf;font-size:13px;margin:0 0 26px}
+.form-field{margin:17px 0}.form-field label{display:block;font-size:12px;color:#c8d1df;font-weight:700;margin:0 0 8px}
+.form-field input{width:100%;height:50px;border:1px solid #ffffff20;border-radius:13px;background:#080d17a8;color:white;padding:0 14px;outline:none;transition:.2s}
+.form-field input:focus{border-color:#ffbd4a;box-shadow:0 0 0 3px #ffbd4a20}
+.auth-meta{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#c4ccda;margin:6px 0 20px;gap:10px}
+.remember{display:flex;align-items:center;gap:7px}.remember input{accent-color:#ffae3e}
+.text-btn{border:0;background:none;color:#ffca70;padding:0;font-size:12px;font-weight:700}
+.primary-auth{width:100%;height:52px;border:0;border-radius:14px;background:linear-gradient(100deg,#ffca62,#ff813c);color:#20150b;font-weight:900;font-size:16px;box-shadow:0 9px 24px #ff9b3c38;transition:transform .18s,filter .18s;position:relative;overflow:hidden}
+.primary-auth:active{transform:scale(.985)}.primary-auth.loading{filter:saturate(.7);pointer-events:none}
+.primary-auth.loading:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent,#ffffff88,transparent);transform:translateX(-100%);animation:shine .8s infinite}
+@keyframes shine{to{transform:translateX(100%)}}
+.auth-switch{text-align:center;color:#b9c3d2;font-size:13px;margin:22px 0 0}.auth-switch button{border:0;background:none;color:#ffca70;font-weight:800}
+.auth-foot{text-align:center;color:#8490a2;font-size:10px;line-height:1.5;margin:15px 8px 0}
+.db-link-wrap{text-align:center;margin-top:8px}
+#authMessage{min-height:18px;text-align:center;color:#ffb4a8;font-size:12px;margin-top:12px}
+
+/* PLAYER GAME VIEW */
+#gameView{max-width:900px;margin:0 auto;padding:16px 14px 28px;min-height:100svh}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.game-brand{display:flex;align-items:center;gap:9px;font-size:21px;font-weight:1000;letter-spacing:-1px}.game-brand .brand-mark{width:34px;height:34px;border-radius:11px;font-size:18px}
+.top-actions{display:flex;gap:8px;align-items:center}.chip-btn{border:1px solid var(--line);background:#151c28;color:#dfe7f2;border-radius:11px;padding:9px 12px;font-size:12px;font-weight:800}
+.balance-card{display:flex;justify-content:space-between;align-items:center;gap:10px;background:linear-gradient(115deg,#1b2938,#17202d);border:1px solid #34465a;border-radius:17px;padding:14px 16px;margin-bottom:11px}
+.small-label{color:#9eacbd;font-size:11px;font-weight:700;letter-spacing:.4px}.balance-value{font-size:24px;font-weight:950;letter-spacing:-.8px;margin-top:3px}
+.wallet-actions{display:flex;gap:7px}.wallet-actions button{border:0;border-radius:10px;padding:10px 12px;font-size:12px;font-weight:900}.deposit{background:#17d879;color:#062315}.withdraw{background:#29394b;color:#e7f1ff;border:1px solid #52657b!important}
+.quick-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:13px}
+.nav-pill{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #334358;background:#151e2c;color:#e4edf8;border-radius:12px;padding:11px 8px;font-size:12px;font-weight:850;transition:.15s}
+.nav-pill:active{transform:scale(.98)}
+.nav-badge{background:#29394e;color:#ffd074;border-radius:999px;padding:2px 7px;font-size:10px;font-weight:900}
+.game-card{background:linear-gradient(180deg,#171d28,#111720);border:1px solid #2b3545;border-radius:20px;padding:14px 12px 15px;box-shadow:0 20px 55px #0005}
+.board-head{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 8px;gap:8px}.board-head strong{font-size:13px;letter-spacing:1px}.rtp-pill{background:#253246;border:1px solid #3b4b63;color:#d6e2f2;border-radius:30px;padding:6px 10px;font-size:11px;font-weight:900}
+.board-wrap{width:min(100%,580px);margin:0 auto}#board{width:100%;display:block;touch-action:manipulation;border-radius:14px}
+.multiplier-row{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin:4px auto 0;width:100%}
+.mult{border:1px solid #ffb04466;border-radius:8px;background:linear-gradient(180deg,#ff9d42,#e94c25);color:#fff;text-align:center;padding:7px 1px 6px;font-size:clamp(11px,2.8vw,17px);font-weight:950;line-height:1.05;text-shadow:0 1px 2px #7c260d;transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
+.mult small{display:block;font-size:9px;opacity:.9}.mult.mid{background:linear-gradient(180deg,#ffc75c,#ed8c24)}.mult.center{background:linear-gradient(180deg,#ffdc79,#e7a52d);color:#442607}
+.mult.hit{transform:translateY(4px) scale(1.06);filter:brightness(1.25);box-shadow:0 0 18px #ffcf66aa}
+.bet-title{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:17px 2px 8px}.bet-title strong{font-size:14px}.bet-title span{font-size:11px;color:#aab5c5}
+.bet-control{display:flex;height:52px;border:1px solid #3b4658;border-radius:12px;overflow:hidden;background:#0b1018}
+.currency{display:grid;place-items:center;padding:0 13px;background:#222b38;color:#dce5f1;font-weight:900}
+#betAmount{width:100%;min-width:0;border:0;outline:0;background:transparent;color:white;font-size:17px;font-weight:900;padding:0 12px}
+.bet-buttons{display:flex}.bet-buttons button{min-width:43px;border:0;border-left:1px solid #3a4555;background:#273242;color:#e9eff7;font-size:13px;font-weight:900}
+.risk-head{display:flex;justify-content:space-between;margin:14px 2px 8px;font-size:12px;font-weight:800}.risk-head span:last-child{color:#ffca70}
+.risk-buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.risk-buttons button{border:1px solid #354153;background:#1a2330;color:#b8c4d4;border-radius:10px;padding:10px 5px;font-size:11px;font-weight:900}.risk-buttons button.active{background:#42301e;border-color:#c78a38;color:#ffd27a;box-shadow:inset 0 0 0 1px #c78a3833}
+.drop-btn{width:100%;margin:15px 0 10px;height:55px;border:0;border-radius:13px;background:linear-gradient(100deg,#18e17a,#08b95e);color:#042b17;font-size:19px;font-weight:1000;letter-spacing:.3px;box-shadow:0 5px 0 #087d45,0 12px 24px #00d76b24;transition:transform .15s}
+.drop-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #087d45}.drop-btn:disabled{filter:grayscale(.5)}
+.game-message{text-align:center;min-height:20px;color:#dbe6f5;font-size:12px;font-weight:700;margin:7px 0 2px}
+.bottom-line{display:flex;justify-content:space-between;gap:10px;color:#78869a;font-size:10px;margin-top:13px;padding:0 3px}
+.secondary-row{display:flex;justify-content:center;gap:8px;margin-top:12px}.secondary-row button{border:1px solid #2b3545;background:#151c27;color:#cbd6e5;border-radius:10px;padding:9px 13px;font-size:11px;font-weight:800}
+.history-item{display:flex;justify-content:space-between;align-items:center;padding:10px 4px;border-top:1px solid #253041;font-size:12px;color:#c6d0df}.history-item:first-child{border-top:0}.plus{color:#4ee69a}.minus{color:#ff858c}
+
+/* PLAYER MODALS */
+.modal-backdrop{position:fixed;inset:0;z-index:20;background:#000b;display:grid;place-items:center;padding:14px}
+.modal{width:min(100%,440px);max-height:86svh;overflow-y:auto;background:#18212e;border:1px solid #3a485b;border-radius:20px;padding:20px;box-shadow:0 24px 80px #000c}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.modal h2{font-size:19px;margin:0}.modal p{font-size:12px;color:#aab7c8;margin:0 0 14px;line-height:1.5}
+.close-x{border:1px solid #3a485b;background:#243041;color:#e6edf6;border-radius:9px;padding:6px 10px;font-size:12px;font-weight:900}
+.modal label{display:block;font-size:11px;color:#c3cedc;font-weight:800;margin:12px 0 7px}
+.modal input,.modal select,.modal textarea{width:100%;border:1px solid #3a485b;border-radius:11px;background:#0d131d;color:#fff;padding:11px 12px;outline:0}
+.modal input,.modal select{height:46px}
+.modal small{display:block;color:#8fa0b5;font-size:11px;margin-top:6px;line-height:1.45}
+.modal-actions{display:flex;gap:8px;margin-top:17px}.modal-actions button{flex:1;border:0;border-radius:10px;padding:12px;font-weight:900}.confirm{background:#16d878;color:#062817}.cancel{background:#2a3544;color:#e6edf6}
+#modalMsg{min-height:17px;color:#ffb3a8;font-size:11px;margin-top:10px}
+
+/* ADMIN DASHBOARD VIEW */
+#adminView{max-width:1240px;margin:auto;padding:22px 16px 50px}
+.adm-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}
+.adm-brand{font-size:22px;font-weight:950;letter-spacing:-1px}.adm-brand span{color:#ffbf55}.adm-tag{color:#8d9caf;font-size:11px;margin-top:3px}
+.adm-btn{border:1px solid #2c394b;background:#1a2534;color:#e8eff8;border-radius:10px;padding:10px 13px;font-size:12px;font-weight:850}
+.adm-primary{width:100%;margin-top:17px;background:linear-gradient(100deg,#ffce6c,#ff853d);border:0;border-radius:11px;padding:13px;color:#24180a;font-weight:950}
+.adm-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:15px}
+.adm-stat{background:#151d29;border:1px solid #2c394b;border-radius:14px;padding:14px}.adm-stat span{font-size:10px;color:#96a5b8;font-weight:800}.adm-stat b{display:block;font-size:21px;margin-top:4px}
+.adm-tabs{display:flex;gap:8px;overflow:auto;margin:15px 0;align-items:center}.adm-tabs button{white-space:nowrap}.adm-tabs button.active{background:#49351f;border-color:#946d34;color:#ffd58d}
+.badge-pill{background:#2d3b4e;color:#ffd27b;border-radius:999px;padding:2px 7px;font-size:10px;font-weight:900;margin-left:4px}
+.adm-panel{background:#151d29;border:1px solid #2c394b;border-radius:16px;padding:14px;margin-top:12px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}.panel-head strong{font-size:14px}.muted{color:#93a1b4;font-size:11px}
+.table-wrap{overflow-x:auto}.adm-table{width:100%;border-collapse:collapse;min-width:980px;font-size:12px}.adm-table th{text-align:left;color:#9eacc0;font-size:10px;letter-spacing:.5px;padding:11px 9px;border-bottom:1px solid #334054}.adm-table td{padding:11px 9px;border-bottom:1px solid #293648;vertical-align:middle}
+.status{display:inline-block;padding:5px 8px;border-radius:30px;font-size:9px;font-weight:950;letter-spacing:.4px}.pending{background:#493b20;color:#ffd27b}.approved{background:#153f30;color:#67edac}.rejected{background:#49262d;color:#ff9ca3}
+.actions{display:flex;gap:5px;flex-wrap:wrap}.actions button,.apply-btn,.reset-btn,.view-proof-btn{border:0;border-radius:8px;padding:8px 11px;font-size:10px;font-weight:900;white-space:nowrap}.approve,.apply-btn{background:#17d77b;color:#062818}.reject,.reset-btn{background:#562a32;color:#ffb3b8}.view-proof-btn{background:#243449;color:#9ed0ff;border:1px solid #3d5575}
+.adm-input,.adm-filter{width:100%;height:40px;background:#0b111b;color:#fff;border:1px solid #354358;border-radius:10px;padding:0 11px;outline:none}
+.adm-filter{max-width:220px}.empty{text-align:center;color:#91a0b4;padding:22px;font-size:12px}
+.note{font-size:11px;color:#a6b4c7;line-height:1.55;margin-top:14px;background:#101722;border:1px solid #293648;border-radius:12px;padding:12px}
+.prog-box{min-width:175px}
+.prog-top{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;margin-bottom:5px;gap:6px}
+.prog-bar{width:100%;height:8px;background:#0b111a;border:1px solid #2c3b4f;border-radius:999px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,#17d77b,#ffbf55);border-radius:999px;transition:width .25s ease}
+.badge-mode{display:inline-block;padding:3px 7px;border-radius:6px;font-size:10px;font-weight:900}
+.mode-boost{background:#153f30;color:#67edac;border:1px solid #267054}
+.mode-normal{background:#263142;color:#b8c6d8;border:1px solid #3a4b63}
+.toast{position:fixed;bottom:18px;right:18px;z-index:60;background:#143e2d;border:1px solid #2be08d;color:#d6ffec;padding:11px 15px;border-radius:12px;font-size:12px;font-weight:800;box-shadow:0 12px 30px #0009}
+.adm-modal-backdrop{position:fixed;inset:0;z-index:40;background:#000c;display:grid;place-items:center;padding:14px}
+.adm-modal-box{width:min(100%,760px);max-height:90svh;overflow-y:auto;background:#151e2b;border:1px solid #384960;border-radius:18px;padding:18px;box-shadow:0 24px 80px #000d}
+.adm-modal-box label{display:block;color:#b9c5d5;font-size:11px;font-weight:800;margin:13px 0 7px}
+.adm-modal-box input,.adm-modal-box select{width:100%;height:42px;background:#0b111b;color:#fff;border:1px solid #354358;border-radius:10px;padding:0 11px;outline:none}
+.adm-modal-box p{font-size:12px;color:#93a1b4;line-height:1.5;margin:0 0 14px}
+.close-modal{border:1px solid #3b4d66;background:#223044;color:#eef4fc;border-radius:9px;padding:7px 11px;font-size:11px;font-weight:900}
+.proof-full-wrap{display:grid;place-items:center;background:#0a0f17;border:1px solid #2c3b4f;border-radius:12px;padding:10px;max-height:74svh;overflow:auto}
+.proof-full-wrap img{max-width:100%;max-height:70svh;width:auto;height:auto;object-fit:contain;border-radius:8px;display:block}
+.proof-thumb-box{display:flex;align-items:center;gap:8px}
+.proof-thumb-box img{width:64px;height:64px;object-fit:contain;background:#0a0f17;border-radius:8px;border:1px solid #485b74;cursor:zoom-in}
+.add-bal-btn{background:#1982c4;color:#fff}
+.ban-btn{background:#7a2635;color:#ffd0d6}
+.unban-btn{background:#235743;color:#8ef5c2}
+.badge-ban{display:inline-block;padding:3px 7px;border-radius:6px;font-size:10px;font-weight:900;background:#571d28;color:#ff9aa4;border:1px solid #8f3244}
+
+@media(min-width:700px){#gameView{padding-top:24px}.game-card{padding:18px 22px}.balance-card{padding:17px 20px}}
+@media(max-width:700px){.adm-stats{grid-template-columns:repeat(2,1fr)}.adm-top{align-items:flex-start}.adm-brand{font-size:19px}#adminView{padding:16px 11px 35px}.adm-stat b{font-size:18px}}
+@media(max-width:420px){#gameView{padding:12px 10px 22px}.topbar{margin-bottom:12px}.game-brand{font-size:18px}.chip-btn{padding:8px}.balance-value{font-size:21px}.wallet-actions button{padding:9px}.quick-nav{gap:6px}.nav-pill{padding:10px 6px;font-size:11px}.game-card{padding:12px 8px}.multiplier-row{gap:3px}.mult{border-radius:6px}.bottom-line{font-size:9px}}
+@media(max-width:560px){.quick-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+
+<!-- ==================== HALAMAN LOGIN TERPADU ==================== -->
+<section id="authView">
+ <div class="auth-shell">
+  <div class="brand"><div class="brand-mark">✦</div><span>PLINKO<span style="color:#ffbd4a">+</span> By Nafik</span></div>
+  <div class="auth-card">
+   <div class="auth-kicker">WELCOME BACK</div><h1 id="authTitle">Masuk akun</h1>
+   <p class="auth-sub" id="authSub">Masuk dan lanjutkan permainanmu.</p>
+   <form id="authForm">
+    <div class="form-field"><label for="userInput">USERNAME</label><input id="userInput" autocomplete="username" placeholder="Username saat daftar" minlength="3"></div>
+    <div class="form-field"><label for="emailInput">EMAIL</label><input id="emailInput" type="email" autocomplete="email" placeholder="nama@email.com" required></div>
+    <div class="form-field"><label for="passInput">PASSWORD</label><input id="passInput" type="password" autocomplete="current-password" placeholder="Masukkan password" minlength="4" required></div>
+    <div class="auth-meta"><label class="remember"><input id="rememberMe" type="checkbox" checked> Ingat saya</label><button class="text-btn" type="button" id="forgotBtn">Lupa password?</button></div>
+    <button class="primary-auth" id="authSubmit" type="submit">LOGIN SEKARANG →</button>
+   </form>
+   <div id="authMessage"></div>
+   <div class="auth-switch"><span id="switchLabel">Belum punya akun?</span> <button id="switchAuth" type="button">Daftar</button></div>
+  </div>
+  <div class="auth-foot" id="syncStatusText">MENYAMBUNG KE FIREBASE • Gunakan username dan password yang sama di HP lain.</div>
+ </div>
+</section>
+
+<!-- ==================== HALAMAN GAME PEMAIN ==================== -->
+<main id="gameView" class="hidden">
+ <header class="topbar">
+  <div class="game-brand"><div class="brand-mark">✦</div>PLINKO<span style="color:#ffbd4a">+</span></div>
+  <div class="top-actions"><button class="chip-btn" id="soundBtn">♫ Suara: OFF</button><button class="chip-btn" id="logoutBtn">Keluar ↗</button></div>
+ </header>
+ <section class="balance-card">
+  <div><div class="small-label">TOTAL SALDO (<span id="activeUserLabel">-</span>)</div><div class="balance-value" id="balanceText">Rp 10.000</div></div>
+  <div class="wallet-actions"><button class="deposit" id="depositBtn">＋ Deposit</button><button class="withdraw" id="withdrawBtn">↗ Tarik</button></div>
+ </section>
+
+ <nav class="quick-nav" aria-label="Menu cepat">
+  <button class="nav-pill" type="button" id="openTxModalBtn">📄 Transaksi <span class="nav-badge" id="txCountBadge">0</span></button>
+  <button class="nav-pill" type="button" id="openHistoryModalBtn">🎯 Hasil Main <span class="nav-badge" id="historyCountBadge">0</span></button>
+  <button class="nav-pill" type="button" id="transferBtn">↗ Kirim Saldo</button>
+  <button class="nav-pill" type="button" id="openSupportModalBtn">💬 Kendala APK</button>
+ </nav>
+
+ <section class="game-card">
+  <div class="board-head"><strong>✦ PLINKO BOARD</strong><span class="rtp-pill" id="cloudPill"></span></div>
+  <div class="board-wrap"><canvas id="board" width="580" height="440"></canvas><div class="multiplier-row" id="multipliers"></div></div>
+  <div class="bet-title"><strong>Jumlah taruhan</strong><span id="maxWin">Max win Rp 5.640</span></div>
+  <div class="bet-control"><div class="currency">Rp</div><input id="betAmount" type="number" min="100" step="100" value="200"><div class="bet-buttons"><button id="halfBtn" type="button">½</button><button id="doubleBtn" type="button">2×</button><button id="maxBtn" type="button">MAX</button></div></div>
+  <div class="risk-head"><span>TINGKAT RISIKO</span><span id="riskLabel">SULIT</span></div>
+  <div class="risk-buttons"><button type="button" data-risk="low">MUDAH</button><button type="button" data-risk="medium">SEDANG</button><button type="button" data-risk="high" class="active">SULIT</button></div>
+  <button class="drop-btn" id="dropBtn" type="button">JATUHKAN BOLA</button>
+  <div class="game-message" id="gameMessage">Pilih taruhan, lalu jatuhkan bola.</div>
+  <div class="bottom-line"><span>PLINKO+ • MODE ONLINE</span><span id="clockText">--:--:--</span></div>
+ </section>
+ <div class="secondary-row"><button id="autoBtn" type="button">▶ AUTO: OFF</button></div>
+</main>
+
+<!-- PLAYER MODALS -->
+<div class="modal-backdrop hidden" id="walletModal">
+ <div class="modal">
+  <div class="modal-head"><h2 id="modalTitle">Ajukan deposit</h2><button class="close-x" type="button" id="cancelModalTop">✕</button></div>
+  <p id="modalDesc">Permintaan akan masuk ke antrean proses dengan status pending.</p>
+  <div><label for="walletAmount">NOMINAL (Rp)</label><input id="walletAmount" type="number" min="100" step="100" placeholder="Contoh: 20000"></div>
+  <div id="depositProofWrap"><label for="depositProof">BUKTI FOTO DEPOSIT (WAJIB)</label><input id="depositProof" type="file" accept="image/*"><small>Unggah bukti transfer.</small></div>
+  <div id="withdrawWalletWrap" class="hidden">
+   <label for="walletType">JENIS E-WALLET</label>
+   <select id="walletType"><option value="">Pilih e-wallet</option><option>DANA</option><option>OVO</option><option>GoPay</option><option>ShopeePay</option><option>LinkAja</option></select>
+   <label for="walletNumber">NOMOR E-WALLET</label><input id="walletNumber" type="tel" placeholder="Masukkan nomor tujuan">
+   <label for="walletOwner">NAMA PEMILIK</label><input id="walletOwner" type="text" placeholder="Nama pemilik akun">
+   <small>Minimal penarikan Rp 20.000.</small>
+  </div>
+  <div class="modal-actions"><button class="cancel" type="button" id="cancelModal">BATAL</button><button class="confirm" type="button" id="confirmModal">KIRIM PERMINTAAN</button></div>
+  <div id="modalMsg"></div>
+ </div>
+</div>
+
+<div class="modal-backdrop hidden" id="txModal">
+ <div class="modal">
+  <div class="modal-head"><h2>Nota Deposit & Penarikan</h2><button class="close-x" type="button" data-close-modal="txModal">TUTUP</button></div>
+  <p>Riwayat pengajuan deposit dan penarikan akunmu (<span id="txCount">0 transaksi</span>).</p>
+  <div id="txList"><div class="history-item"><span>Belum ada transaksi</span><span>—</span></div></div>
+ </div>
+</div>
+
+<div class="modal-backdrop hidden" id="transferModal">
+ <div class="modal">
+  <div class="modal-head"><h2>Kirim Saldo ke Pemain</h2><button class="close-x" type="button" data-close-modal="transferModal">TUTUP</button></div>
+  <p>Masukkan username tujuan dan nominal transfer. Minimal transfer Rp 100.</p>
+  <label for="transferUsername">USERNAME PENERIMA</label><input id="transferUsername" type="text" autocomplete="off" placeholder="Username pemain">
+  <label for="transferAmount">NOMINAL TRANSFER (Rp)</label><input id="transferAmount" type="number" min="100" step="1" placeholder="Minimal 100">
+  <div id="transferMsg" style="min-height:17px;color:#ffb3a8;font-size:11px;margin-top:10px"></div>
+  <div class="modal-actions"><button class="cancel" type="button" data-close-modal="transferModal">BATAL</button><button class="confirm" type="button" id="confirmTransferBtn">KIRIM SALDO</button></div>
+ </div>
+</div>
+
+<div class="modal-backdrop hidden" id="historyModal">
+ <div class="modal">
+  <div class="modal-head"><h2>Hasil Permainan</h2><button class="close-x" type="button" data-close-modal="historyModal">TUTUP</button></div>
+  <p>Catatan putaran terakhir (<span id="historyCount">0 putaran</span>).</p>
+  <div id="historyList"><div class="history-item"><span>Belum ada permainan</span><span>—</span></div></div>
+ </div>
+</div>
+
+<div class="modal-backdrop hidden" id="supportModal">
+ <div class="modal">
+  <div class="modal-head"><h2>Pusat Kendala APK</h2><button class="close-x" type="button" data-close-modal="supportModal">TUTUP</button></div>
+  <p>Pilih masalah dan jelaskan kendalanya. Tombol akan membuka WhatsApp dengan pesan otomatis.</p>
+  <label for="issueType">JENIS KENDALA</label>
+  <select id="issueType">
+   <option>Gagal login / register</option><option>Saldo tidak sesuai</option><option>Deposit belum diproses</option><option>Penarikan belum diproses</option><option>Game macet / bola tidak bergerak</option><option>Aplikasi error / tampilan rusak</option><option>Lainnya</option>
+  </select>
+  <label for="issueDetail">JELASKAN MASALAH</label>
+  <textarea id="issueDetail" rows="3" placeholder="Ceritakan masalah yang dialami..."></textarea>
+  <div class="modal-actions">
+   <button class="cancel" type="button" data-close-modal="supportModal">TUTUP</button>
+   <button class="confirm" type="button" id="waSupport">CHAT ADMIN WA</button>
+  </div>
+  <div id="supportMsg" style="min-height:16px;color:#ffb3a8;font-size:11px;margin-top:8px"></div>
+ </div>
+</div>
+
+<!-- ==================== HALAMAN ADMIN DASHBOARD ==================== -->
+<div id="adminView" class="hidden">
+ <div class="adm-top">
+  <div><div class="adm-brand">PLINKO<span>+</span> ADMIN</div><div class="adm-tag" id="admSyncTag">WIN TARGET & WALLET CONTROL PANEL</div></div>
+  <button class="adm-btn" id="logoutAdmin" type="button">Keluar admin</button>
+ </div>
+
+ <main id="dashboard">
+  <div class="adm-stats">
+   <div class="adm-stat"><span>JUMLAH PEMAIN</span><b id="playerCount">0</b></div>
+   <div class="adm-stat"><span>PERMINTAAN PENDING</span><b id="pendingCount">0</b></div>
+   <div class="adm-stat"><span>DEPOSIT DISETUJUI</span><b id="depositSum">Rp 0</b></div>
+   <div class="adm-stat"><span>WD DISETUJUI</span><b id="withdrawSum">Rp 0</b></div>
+  </div>
+  <div class="adm-tabs">
+   <button class="adm-btn active" type="button" data-tab="transactions">Deposit / Penarikan</button>
+   <button class="adm-btn" type="button" data-tab="players">Daftar pemain & Target Kemenangan</button>
+   <button class="adm-btn" type="button" id="openRecentModalBtn">🕒 Deposit / Penarikan Terbaru <span class="badge-pill" id="recentBadge">0</span></button>
+  </div>
+  <section class="adm-panel" id="transactionsPanel">
+   <div class="panel-head"><strong>Permintaan transaksi pemain</strong><select class="adm-filter" id="txFilter"><option value="all">Semua status</option><option value="pending">Pending</option><option value="approved">Berhasil / Acc</option><option value="rejected">Ditolak</option></select></div>
+   <div class="table-wrap"><table class="adm-table"><thead><tr><th>WAKTU</th><th>USERNAME</th><th>JENIS</th><th>NOMINAL</th><th>DETAIL / BUKTI FOTO</th><th>STATUS</th><th>AKSI ADMIN</th></tr></thead><tbody id="txRows"></tbody></table></div>
+   <div class="muted" style="margin-top:10px">ACC deposit menambahkan saldo. ACC penarikan mengurangi saldo. Klik foto bukti deposit untuk melihat ukuran penuh. Minimal penarikan Rp 20.000.</div>
+  </section>
+  <section class="adm-panel hidden" id="playersPanel">
+   <div class="panel-head"><strong>Semua akun pemain</strong><input class="adm-filter" id="playerSearch" placeholder="Cari username player..."></div>
+   <div class="table-wrap"><table class="adm-table"><thead><tr><th>USERNAME</th><th>SALDO VIRTUAL</th><th>TAMBAH SALDO (Rp)</th><th>TOTAL TARUHAN</th><th>TOTAL RETURN</th><th>STATUS MODE</th><th>KASIH KEMENANGAN SAMPAI (Rp)</th><th>PROGRES KEMENANGAN</th><th>AKSI TARGET</th><th>BAN PLAYER</th><th>PASSWORD BARU</th><th>RESET PASSWORD</th><th>HAPUS PERMANEN</th></tr></thead><tbody id="playerRows"></tbody></table></div>
+  </section>
+  <div class="note"><b>Aturan Kemenangan & RTP Otomatis:</b><br>1. Secara bawaan setiap pemain berada di <b>Mode Normal (RTP 60%)</b>: dalam jangka panjang saldo pemain akan turun hingga 0; pemain tetap bisa menang sesekali, namun saldo tidak akan naik lebih dari <b>+40%</b> di atas total deposit.<br>2. Untuk memberi kemenangan ke pemain tertentu, isi nominal rupiah di kolom <b>Kasih Kemenangan Sampai (Rp)</b> (misal <code>80000</code> untuk total profit menang Rp 80.000) lalu klik <b>APPLY</b>.<br>3. Kemenangan pemain dibatasi ketat agar tidak melebihi nominal target yang diset. Begitu mencapai <b>100%</b>, sistem otomatis kembali ke <b>RTP awal 60%</b>.<br>4. Untuk menghentikan target secara manual kapan saja, isi <code>0</code> lalu klik <b>APPLY</b>.</div>
+ </main>
+</div>
+
+<!-- ADMIN MODALS -->
+<div class="adm-modal-backdrop hidden" id="recentModal">
+ <div class="adm-modal-box">
+  <div class="modal-head"><h2>Deposit / Penarikan Terbaru (10 Terakhir)</h2><button class="close-modal" type="button" data-close-adm="recentModal">TUTUP</button></div>
+  <div class="table-wrap"><table class="adm-table" style="min-width:520px"><thead><tr><th>WAKTU</th><th>PLAYER</th><th>JENIS</th><th>NOMINAL</th><th>STATUS</th></tr></thead><tbody id="recentRows"></tbody></table></div>
+ </div>
+</div>
+
+<div class="adm-modal-backdrop hidden" id="proofModal">
+ <div class="adm-modal-box" style="width:min(100%,680px)">
+  <div class="modal-head"><h2 id="proofModalTitle">Bukti Foto Deposit</h2><button class="close-modal" type="button" data-close-adm="proofModal">TUTUP</button></div>
+  <div class="proof-full-wrap"><img id="proofFullImg" src="" alt="Bukti deposit ukuran penuh"></div>
+ </div>
+</div>
+
+<div class="adm-modal-backdrop hidden" id="banModal">
+ <div class="adm-modal-box" style="width:min(100%,440px)">
+  <div class="modal-head"><h2>Ban Pemain: <span id="banTargetName">-</span></h2><button class="close-modal" type="button" data-close-adm="banModal">TUTUP</button></div>
+  <p>Pilih durasi ban pemain (bisa per jam, per hari, atau permanen).</p>
+  <label for="banDurationType">DURASI BAN</label>
+  <select id="banDurationType">
+   <option value="hours">Per Jam</option>
+   <option value="days">Per Hari</option>
+   <option value="permanent">Permanen</option>
+  </select>
+  <div id="banDurationValueWrap">
+   <label for="banDurationValue" id="banDurationLabel">JUMLAH JAM</label>
+   <input id="banDurationValue" type="number" min="1" step="1" value="1" placeholder="Contoh: 3">
+  </div>
+  <label for="banReasonInput">ALASAN BAN (OPSIONAL)</label>
+  <input id="banReasonInput" type="text" placeholder="Contoh: Pelanggaran aturan">
+  <div style="display:flex;gap:8px;margin-top:18px">
+   <button class="adm-btn" type="button" style="flex:1" data-close-adm="banModal">BATAL</button>
+   <button class="adm-primary" type="button" style="flex:1;margin-top:0" id="confirmBanBtn">KONFIRMASI BAN</button>
+  </div>
+ </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script type="module">
+import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getDatabase, ref, set, get, onValue, runTransaction } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+
+(()=>{
+'use strict';
+
+const $=id=>document.getElementById(id),fmt=n=>'Rp '+Math.round(Number(n)||0).toLocaleString('id-ID');
+const USERS_KEY='plinko_arcade_users_v2',SESSION_KEY='plinko_arcade_session_v2',TX_KEY='plinko_arcade_transactions_v3',DB_CFG_KEY='plinko_plus_db_cfg_v1';
+const ADMIN_USER='admin',ADMIN_PASSWORD='nafik';
+const DEFAULT_BALANCE=0;
+const DB_ROOT='plinko_plus_shared_v1';
+const multipliers={
+ low:[3,2,1,0.5,1,0.5,1,2,3],
+ medium:[8,3,1,.8,.5,.8,1,3,8],
+ high:[28.2,4.2,1.4,.3,.2,.3,1.4,4.2,28.2]
+};
+
+let username='',account=null,mode='login',risk='high',busy=0,auto=false,sound=false,modalMode='deposit',lastHitSlot=-1;
+let activeTab='transactions',toastTimer=null,selectedBanUser='';
+let dbRefUsers=null,dbRefTx=null,cloudEnabled=false,unsubUsers=null,unsubTx=null,fbAuth=null,fbDb=null,authUid=null;
+
+const canvas=$('board'),ctx=canvas.getContext('2d'),W=580,H=440;
+const ROWS=8,COL_STEP=58,ROW_STEP=44,START_Y=70;
+const pins=[],pinPulses=new Map(),trail=[];
+
+for(let r=0;r<ROWS;r++){
+ let n=r+3,start=(W-(n-1)*COL_STEP)/2;
+ for(let c=0;c<n;c++)pins.push({r,c,x:start+c*COL_STEP,y:START_Y+r*ROW_STEP});
+}
+
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function readLocalUsers(){try{const o=JSON.parse(localStorage.getItem(USERS_KEY)||'{}');return (o&&typeof o==='object'&&!Array.isArray(o))?o:{}}catch(e){return {}}}
+function writeLocalUsers(obj){try{localStorage.setItem(USERS_KEY,JSON.stringify(obj))}catch(e){}}
+function readLocalTx(){try{const l=JSON.parse(localStorage.getItem(TX_KEY)||'[]');return Array.isArray(l)?l:[]}catch(e){return []}}
+function writeLocalTx(list){try{localStorage.setItem(TX_KEY,JSON.stringify(list))}catch(e){}}
+
+function users(){return readLocalUsers()}
+function saveUsers(obj){
+ Object.values(obj||{}).forEach(v=>{if(v&&typeof v==='object')delete v.password;});
+ writeLocalUsers(obj);
+ if(cloudEnabled && dbRefUsers)set(dbRefUsers,obj).catch(()=>{});
+}
+function getTransactions(){return readLocalTx()}
+function saveTransactions(list){
+ writeLocalTx(list);
+ if(cloudEnabled && dbRefTx)set(dbRefTx,list).catch(()=>{});
+}
+
+function normalizeAccount(a){
+ if(!a||typeof a!=='object')return null;
+ a.balance=Math.max(0,Math.round(Number(a.balance)||0));
+ a.totalWager=Math.max(0,Math.round(Number(a.totalWager)||0));
+ a.totalPaid=Math.max(0,Math.round(Number(a.totalPaid)||0));
+ a.totalDeposited=Math.max(0,Math.round(Number(a.totalDeposited)||0));
+ if(!Array.isArray(a.redeemedCodes))a.redeemedCodes=[];
+ if(!Array.isArray(a.history))a.history=[];
+ a.winTarget=Math.max(0,Math.round(Number(a.winTarget)||0));
+ a.winProgress=Math.max(0,Math.round(Number(a.winProgress)||0));
+ a.targetBaseBalance=Math.max(0,Math.round(Number(a.targetBaseBalance)||0));
+ a.normalPeakBalance=Math.max(0,Math.round(Number(a.normalPeakBalance)||0));
+ if(a.winTarget<=0||a.winProgress>=a.winTarget){
+  a.winTarget=0;
+  a.winProgress=0;
+  a.targetBaseBalance=0;
+  a.adminRtp=60;
+ }else{
+  a.adminRtp=92;
+ }
+ return a;
+}
+function loadAccount(u){let all=users();if(!all[u])return null;return normalizeAccount(all[u])}
+function saveAccount(){if(!account||!username)return;let all=users();all[username]=account;saveUsers(all)}
+
+function syncActiveViewFromData(){
+ if(!$('adminView').classList.contains('hidden'))renderAdminAll();
+ if(!$('gameView').classList.contains('hidden')&&username){
+  const fresh=loadAccount(username);
+  if(fresh){
+   account=fresh;
+   if(getBanRemainingMs(account)>0){
+    auto=false;$('autoBtn').textContent='▶ AUTO: OFF';
+    localStorage.removeItem(SESSION_KEY);
+    username='';account=null;closeAllModals();showAuth();
+    setAuthMsg(getBanMessage(fresh));
+    return;
+   }
+   refreshUI();renderHistory();
+  }
+  renderTransactions();
+ }
+}
+
+function readDbConfig(){
+ const defaultConfig={
+  databaseURL:'https://plinkopemain-default-rtdb.asia-southeast1.firebasedatabase.app',
+  apiKey:'AIzaSyAJ21wSnE9BYlvUrY3_VmpwJDPfJq3DNlc',
+  projectId:'plinkopemain'
+ };
+ try{
+  const saved=JSON.parse(localStorage.getItem(DB_CFG_KEY)||'null');
+  return saved&&saved.databaseURL?{...defaultConfig,...saved}:defaultConfig;
+ }catch(e){return defaultConfig}
+}
+function connectCloudFromConfig(){
+ if(typeof unsubUsers==='function'){unsubUsers();unsubUsers=null;}
+ if(typeof unsubTx==='function'){unsubTx();unsubTx=null;}
+ const cfg={apiKey:'AIzaSyAJ21wSnE9BYlvUrY3_VmpwJDPfJq3DNlc',authDomain:'plinkopemain.firebaseapp.com',databaseURL:'https://plinkopemain-default-rtdb.asia-southeast1.firebasedatabase.app',projectId:'plinkopemain',storageBucket:'plinkopemain.firebasestorage.app',messagingSenderId:'926100704880',appId:'1:926100704880:web:c30dac8dd72a2418f3aeb5',measurementId:'G-ZZEB861KLF'};
+ try{
+  const appName='plinko_cloud_app';
+  const app=getApps().find(a=>a.name===appName)||initializeApp(cfg,appName);
+  fbAuth=getAuth(app);fbDb=getDatabase(app);
+  dbRefUsers=ref(fbDb,`${DB_ROOT}/users`);dbRefTx=ref(fbDb,`${DB_ROOT}/transactions`);
+  cloudEnabled=true;
+  $('cloudPill').textContent='FIREBASE AUTH';
+  $('syncStatusText').textContent='FIREBASE SIAP • Daftar/login dengan email dan password untuk sinkron lintas HP.';
+  $('admSyncTag').textContent='FIREBASE AUTH AKTIF • DATA VIRTUAL';
+  unsubUsers=onValue(dbRefUsers,snap=>{const val=snap.val();writeLocalUsers((val&&typeof val==='object')?val:{});syncActiveViewFromData();},err=>{cloudEnabled=false;$('syncStatusText').textContent='Database belum bisa dibaca: '+err.message;});
+  unsubTx=onValue(dbRefTx,snap=>{const val=snap.val();writeLocalTx(Array.isArray(val)?val:(val&&typeof val==='object'?Object.values(val):[]));syncActiveViewFromData();},()=>{});
+  onAuthStateChanged(fbAuth,async user=>{
+   authUid=user?.uid||null;
+   if(!user){if(username && username!=='admin'){username='';account=null;showAuth();}return;}
+   try{
+    const snap=await get(dbRefUsers);const all=snap.val()||{};
+    const entry=Object.entries(all).find(([k,v])=>v&&v.uid===user.uid);
+    if(entry){username=entry[0];account=normalizeAccount(entry[1]);showGame();}
+   }catch(err){setAuthMsg('Gagal memuat akun: '+err.message);}
+  });
+ }catch(e){cloudEnabled=false;$('cloudPill').textContent='';$('syncStatusText').textContent='Firebase gagal dimulai: '+e.message;}
+}
+
+/* VIEW SWITCHING */
+function showGame(){
+ $('authView').classList.add('hidden');
+ $('adminView').classList.add('hidden');
+ $('gameView').classList.remove('hidden');
+ $('activeUserLabel').textContent=username;
+ renderBoard();renderMultipliers();refreshUI();renderHistory();renderTransactions();
+}
+function showAdminDashboard(){
+ $('authView').classList.add('hidden');
+ $('gameView').classList.add('hidden');
+ $('adminView').classList.remove('hidden');
+ renderAdminAll();
+}
+function showAuth(){
+ $('gameView').classList.add('hidden');
+ $('adminView').classList.add('hidden');
+ $('authView').classList.remove('hidden');
+}
+function setAuthMsg(t,ok=false){$('authMessage').style.color=ok?'#7cf0ae':'#ffb4a8';$('authMessage').textContent=t}
+function setGameMsg(t){$('gameMessage').textContent=t}
+
+function getBanRemainingMs(acc){
+ if(!acc||!acc.banUntil)return 0;
+ if(acc.banUntil==='permanent')return Infinity;
+ const rem=Number(acc.banUntil)-Date.now();
+ return rem>0?rem:0;
+}
+function formatBanDuration(acc){
+ if(!acc||!acc.banUntil)return '';
+ if(acc.banUntil==='permanent')return 'PERMANEN';
+ const ms=getBanRemainingMs(acc);
+ if(ms<=0)return '';
+ const totalMins=Math.ceil(ms/60000);
+ if(totalMins<60)return totalMins+' menit';
+ const hours=Math.floor(totalMins/60);
+ const mins=totalMins%60;
+ if(hours<24)return hours+' jam'+(mins?' '+mins+' mnt':'');
+ const days=Math.floor(hours/24);
+ const remHours=hours%24;
+ return days+' hari'+(remHours?' '+remHours+' jam':'');
+}
+function getBanMessage(acc){
+ const dur=formatBanDuration(acc);
+ const reason=acc?.banReason?` Alasan: ${acc.banReason}.`:'';
+ return `Akun dibanned (${dur}).${reason} Hubungi admin untuk info lebih lanjut.`;
+}
+
+function toggleAuth(){
+ mode=mode==='login'?'register':'login';
+ $('authTitle').textContent=mode==='login'?'Masuk akun':'Buat akun';
+ $('authSub').textContent=mode==='login'?'Masuk dan lanjutkan permainanmu.':'Daftar untuk menyimpan progres permainanmu.';
+ $('authSubmit').textContent=mode==='login'?'LOGIN SEKARANG →':'BUAT AKUN →';
+ $('switchLabel').textContent=mode==='login'?'Belum punya akun?':'Sudah punya akun?';
+ $('switchAuth').textContent=mode==='login'?'Daftar':'Login';
+ $('forgotBtn').classList.toggle('hidden',mode==='register');
+ setAuthMsg('');
+}
+$('switchAuth').onclick=toggleAuth;
+$('forgotBtn').onclick=()=>setAuthMsg('Hubungi pengelola aplikasi untuk reset password.');
+
+$('authForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const u=$('userInput').value.trim(),email=$('emailInput').value.trim().toLowerCase(),p=$('passInput').value;
+ if(u.toLowerCase()===ADMIN_USER && mode==='login' && p===ADMIN_PASSWORD){sessionStorage.setItem('plinko_admin_session','1');localStorage.removeItem(SESSION_KEY);$('passInput').value='';showAdminDashboard();return;}
+ if(mode==='register' && u.length<3){setAuthMsg('Username minimal 3 karakter.');return;}
+ if(!email || p.length<6){setAuthMsg('Masukkan email valid dan password minimal 6 karakter.');return;}
+ if(!cloudEnabled||!fbAuth||!dbRefUsers){setAuthMsg('Firebase belum tersambung. Periksa koneksi dan konfigurasi.');return;}
+ const btn=$('authSubmit');btn.classList.add('loading');btn.textContent=mode==='register'?'MEMBUAT AKUN…':'LOGIN…';
+ try{
+  if(mode==='register'){
+   const exists=await get(dbRefUsers);const all=exists.val()||{};
+   if(all[u])throw new Error('Username sudah digunakan.');
+   const cred=await createUserWithEmailAndPassword(fbAuth,email,p);
+   const fresh=normalizeAccount({uid:cred.user.uid,email,displayName:u,balance:DEFAULT_BALANCE,totalDeposited:0,normalPeakBalance:0,createdAt:new Date().toISOString(),redeemedCodes:[],totalWager:0,totalPaid:0,history:[],adminRtp:60,winTarget:0,winProgress:0,targetBaseBalance:0});
+   all[u]=fresh;Object.values(all).forEach(v=>{if(v&&typeof v==='object')delete v.password;});await set(dbRefUsers,all);username=u;account=fresh;showGame();setAuthMsg('Akun berhasil dibuat.',true);
+  }else{
+   const cred=await signInWithEmailAndPassword(fbAuth,email,p);
+   const snap=await get(dbRefUsers);const all=snap.val()||{};
+   const entry=Object.entries(all).find(([k,v])=>v&&v.uid===cred.user.uid);
+   if(!entry){await signOut(fbAuth);throw new Error('Profil pemain tidak ditemukan. Daftar akun baru atau hubungi admin.');}
+   username=entry[0];account=normalizeAccount(entry[1]);
+   if(getBanRemainingMs(account)>0){await signOut(fbAuth);username='';account=null;throw new Error(getBanMessage(entry[1]));}
+   if(account.banUntil){account.banUntil=null;account.banReason='';}
+   showGame();
+  }
+  $('passInput').value='';
+ }catch(err){setAuthMsg(err.code==='auth/email-already-in-use'?'Email sudah terdaftar.':err.code==='auth/invalid-credential'?'Email atau password salah.':err.code==='auth/weak-password'?'Password minimal 6 karakter.':err.code==='auth/invalid-email'?'Format email tidak valid.':(err.message||'Login gagal.'));}
+ finally{btn.classList.remove('loading');btn.textContent=mode==='login'?'LOGIN SEKARANG →':'BUAT AKUN →';}
+});
+
+/* PLAYER MODALS & CONTROLS */
+function closeAllModals(){['walletModal','txModal','transferModal','historyModal','supportModal'].forEach(id=>$(id).classList.add('hidden'))}
+document.querySelectorAll('[data-close-modal]').forEach(btn=>btn.onclick=()=>$(btn.dataset.closeModal).classList.add('hidden'));
+['walletModal','txModal','transferModal','historyModal','supportModal'].forEach(id=>{
+ $(id).addEventListener('click',e=>{if(e.target===$(id))$(id).classList.add('hidden')});
+});
+$('openTxModalBtn').onclick=()=>{renderTransactions();$('txModal').classList.remove('hidden')};
+$('transferBtn').onclick=()=>{$('transferUsername').value='';$('transferAmount').value='';$('transferMsg').textContent='';$('transferModal').classList.remove('hidden')};
+document.querySelectorAll('[data-close-modal="transferModal"]').forEach(b=>b.onclick=()=>$('transferModal').classList.add('hidden'));$('transferModal').addEventListener('click',e=>{if(e.target===$('transferModal'))$('transferModal').classList.add('hidden')});
+$('openHistoryModalBtn').onclick=()=>{renderHistory();$('historyModal').classList.remove('hidden')};
+$('openSupportModalBtn').onclick=()=>{$('supportMsg').textContent='';$('supportModal').classList.remove('hidden')};
+
+$('waSupport').onclick=()=>{
+ const issue=$('issueType').value,detail=$('issueDetail').value.trim();
+ if(!detail){$('supportMsg').textContent='Jelaskan kendala terlebih dahulu.';$('issueDetail').focus();return}
+ const message=`Halo Admin, saya membutuhkan bantuan aplikasi PLINKO+ .\nUsername: ${username||'-'}\nKendala: ${issue}\nPenjelasan: ${detail}`;
+ window.open('https://wa.me/6287870344506?text='+encodeURIComponent(message),'_blank');
+};
+
+function restoreSession(){
+ if(sessionStorage.getItem('plinko_admin_session')==='1'){
+  showAdminDashboard();
+  return true;
+ }
+ return false;
+}
+function persist(){saveAccount();}
+function refreshUI(){
+ if(!account)return;
+ $('balanceText').textContent=fmt(account.balance);
+ $('dropBtn').disabled=busy>0;
+ $('clockText').textContent=new Date().toLocaleTimeString('id-ID');
+ const bet=Math.max(0,Number($('betAmount').value)||0);
+ $('maxWin').textContent='Max win '+fmt(Math.max(...multipliers[risk])*bet);
+}
+
+/* PLINKO BOARD RENDER & PHYSICS */
+function renderBoard(ball=null){
+ ctx.clearRect(0,0,W,H);
+ let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#131d2d');g.addColorStop(1,'#0b1019');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#1f2b3d';ctx.beginPath();ctx.roundRect(246,8,88,16,8);ctx.fill();
+ ctx.fillStyle='#ffbf4e';ctx.shadowColor='#ffbd4a';ctx.shadowBlur=12;ctx.beginPath();ctx.roundRect(256,12,68,7,4);ctx.fill();ctx.shadowBlur=0;
+ ctx.fillStyle='#5f7086';for(let i=0;i<3;i++){let x=264+i*26;ctx.beginPath();ctx.moveTo(x,30);ctx.lineTo(x+9,40);ctx.lineTo(x+18,30);ctx.lineTo(x+13,30);ctx.lineTo(x+9,35);ctx.lineTo(x+5,30);ctx.fill()}
+
+ const now=performance.now();
+ pins.forEach((p,idx)=>{
+  const pulseUntil=pinPulses.get(idx)||0;
+  const pulse=pulseUntil>now?(pulseUntil-now)/260:0;
+  if(pulse>0){
+   ctx.beginPath();ctx.arc(p.x,p.y,6.5+pulse*9,0,Math.PI*2);
+   ctx.fillStyle=`rgba(255, 206, 92, ${0.32*pulse})`;ctx.fill();
+  }
+  ctx.beginPath();ctx.arc(p.x,p.y,6.2+pulse*1.4,0,Math.PI*2);
+  ctx.fillStyle=pulse>0?'#ffe29a':'#d8e0eb';
+  ctx.shadowColor=pulse>0?'#ffbe45':'#9ab3d1';ctx.shadowBlur=pulse>0?12:4;ctx.fill();ctx.shadowBlur=0;
+  ctx.beginPath();ctx.arc(p.x-1.8,p.y-1.8,1.6,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();
+ });
+
+ for(let i=0;i<trail.length;i++){
+  const t=trail[i],alpha=(i+1)/trail.length*0.28,rad=3.5+(i/trail.length)*4.5;
+  ctx.beginPath();ctx.arc(t.x,t.y,rad,0,Math.PI*2);
+  ctx.fillStyle=`rgba(255, 190, 74, ${alpha})`;ctx.fill();
+ }
+
+ if(ball){
+  ctx.save();
+  ctx.translate(ball.x,ball.y);
+  const grad=ctx.createRadialGradient(-2.5,-2.5,1.5,0,0,9);
+  grad.addColorStop(0,'#fff9df');grad.addColorStop(0.45,'#ffd164');grad.addColorStop(1,'#ff7f2a');
+  ctx.beginPath();ctx.arc(0,0,8.5,0,Math.PI*2);
+  ctx.fillStyle=grad;ctx.shadowColor='#ff9f2f';ctx.shadowBlur=18;ctx.fill();ctx.shadowBlur=0;
+  ctx.strokeStyle='#fff5d6';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.restore();
+ }
+}
+
+function renderMultipliers(){
+ $('multipliers').innerHTML=multipliers[risk].map((v,i)=>`<div class="mult ${i===4?'center':(i===3||i===5?'mid':'')} ${i===lastHitSlot?'hit':''}" data-slot="${i}">${v}<small>×</small></div>`).join('');
+}
+function highlightSlot(slot){
+ lastHitSlot=slot;renderMultipliers();
+ setTimeout(()=>{if(lastHitSlot===slot){lastHitSlot=-1;renderMultipliers()}},360);
+}
+function renderHistory(){
+ let h=account?.history||[];
+ $('historyCount').textContent=h.length+' putaran';
+ $('historyCountBadge').textContent=h.length;
+ $('historyList').innerHTML=h.length?h.slice(0,25).map(x=>`<div class="history-item"><div><b>${x.mult}×</b><div style="font-size:10px;color:#8fa0b5;margin-top:2px">${x.time} • Taruhan ${fmt(x.stake||0)} • Return ${fmt(x.paid||0)}</div></div><b class="${x.profit>=0?'plus':'minus'}">${x.profit>=0?'+':''}${fmt(x.profit)}</b></div>`).join(''):'<div class="history-item"><span>Belum ada permainan</span><span>—</span></div>';
+}
+
+function getPlayerDepositBase(acc){
+ const txs=getTransactions().filter(t=>t.username===username&&t.type==='deposit'&&t.status==='approved');
+ const approvedDep=txs.reduce((s,t)=>s+(Number(t.amount)||0),0);
+ return Math.max(DEFAULT_BALANCE,Number(acc.totalDeposited)||0,DEFAULT_BALANCE+approvedDep);
+}
+
+function pickTargetSlot(stake,balanceBeforeBet){
+ const fresh=loadAccount(username);
+ if(fresh)account=fresh;
+ const list=multipliers[risk];
+ const hasActiveTarget=account.winTarget>0 && account.winProgress<account.winTarget;
+
+ const winSlots=[],neutralSlots=[],loseSlots=[];
+ list.forEach((m,idx)=>{
+  if(m>1)winSlots.push(idx);
+  else if(m===1)neutralSlots.push(idx);
+  else loseSlots.push(idx);
+ });
+
+ if(hasActiveTarget){
+  const remaining=Math.max(0,account.winTarget-account.winProgress);
+  const baseBal=account.targetBaseBalance>0?account.targetBaseBalance:balanceBeforeBet;
+  const maxAllowedBalance=baseBal+account.winTarget;
+
+  const safeWinSlots=winSlots.filter(idx=>{
+   const paid=Math.round(stake*list[idx]);
+   const profit=paid-stake;
+   const newBal=(balanceBeforeBet-stake)+paid;
+   return profit>0 && profit<=remaining && newBal<=maxAllowedBalance;
+  });
+
+  if(safeWinSlots.length && Math.random()<0.85){
+   const weighted=[];
+   safeWinSlots.forEach(idx=>{
+    const m=list[idx];
+    const profit=Math.round(stake*m)-stake;
+    let w=m<=2?7:(m<=4.5?3:1);
+    if(profit===remaining)w+=5;
+    for(let k=0;k<w;k++)weighted.push(idx);
+   });
+   return weighted[Math.floor(Math.random()*weighted.length)];
+  }
+
+  const safeFallback=[...neutralSlots,...loseSlots];
+  if(safeFallback.length){
+   safeFallback.sort((a,b)=>list[b]-list[a]);
+   return safeFallback[0];
+  }
+  const smallestWin=[...winSlots].sort((a,b)=>list[a]-list[b]);
+  return smallestWin[0];
+ }
+
+ const depBase=getPlayerDepositBase(account);
+ const maxNormalCap=Math.round(depBase*1.40);
+
+ const cappedWinSlots=winSlots.filter(idx=>{
+  const paid=Math.round(stake*list[idx]);
+  const nextBal=(balanceBeforeBet-stake)+paid;
+  return nextBal<=maxNormalCap;
+ });
+
+ if(!loseSlots.length){
+  if(cappedWinSlots.length && Math.random()<0.20){
+   const smallest=[...cappedWinSlots].sort((a,b)=>list[a]-list[b]);
+   return smallest[0];
+  }
+  return neutralSlots[Math.floor(Math.random()*neutralSlots.length)];
+ }
+
+ if(cappedWinSlots.length && Math.random()<0.22){
+  const weightedWin=[];
+  cappedWinSlots.forEach(idx=>{
+   const m=list[idx];
+   const w=m<=1.5?8:(m<=2?4:1);
+   for(let k=0;k<w;k++)weightedWin.push(idx);
+  });
+  return weightedWin[Math.floor(Math.random()*weightedWin.length)];
+ }
+
+ const weightedLose=[];
+ loseSlots.forEach(idx=>{
+  const w=(idx===4)?5:3;
+  for(let k=0;k<w;k++)weightedLose.push(idx);
+ });
+ return weightedLose[Math.floor(Math.random()*weightedLose.length)];
+}
+
+function buildPlinkoWaypoints(targetSlot){
+ const turns=[];
+ for(let i=0;i<targetSlot;i++)turns.push(1);
+ for(let i=targetSlot;i<ROWS;i++)turns.push(0);
+ for(let i=turns.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [turns[i],turns[j]]=[turns[j],turns[i]];
+ }
+
+ const topCenterX=W/2+(Math.random()-.5)*6;
+ const pts=[{x:topCenterX,y:34,pinIdx:-1}];
+ let rightCount=0;
+ for(let r=0;r<ROWS;r++){
+  const pinObj=pins.find(p=>p.r===r && p.c===rightCount);
+  const pinIdx=pins.indexOf(pinObj);
+  const dir=turns[r]===1?1:-1;
+  if(pinObj){
+   const jitter=(Math.random()-.5)*3.2;
+   pts.push({x:pinObj.x+dir*7+jitter,y:pinObj.y-11,pinIdx,dir});
+  }
+  if(turns[r]===1)rightCount++;
+ }
+
+ const slotW=W/9;
+ const landX=(targetSlot+0.5)*slotW+(Math.random()-.5)*10;
+ pts.push({x:landX,y:H-10,pinIdx:-1});
+ return pts;
+}
+
+function finishBall(stake,slot){
+ const fresh=loadAccount(username);
+ if(fresh)account=fresh;
+ const mult=Number(multipliers[risk][slot]);
+ const paid=Math.round(stake*mult);
+ const profit=paid-stake;
+
+ account.balance=Math.max(0,Math.round(account.balance+paid));
+ account.totalPaid=Math.round(account.totalPaid+paid);
+ account.totalWager=Math.round(account.totalWager+stake);
+
+ let targetMsg='';
+ if(account.winTarget>0){
+  account.winProgress=Math.max(0,Math.round((Number(account.winProgress)||0)+profit));
+  if(account.winProgress>=account.winTarget){
+   account.winTarget=0;
+   account.winProgress=0;
+   account.targetBaseBalance=0;
+   account.adminRtp=60;
+   targetMsg=' • Target menang 100% tercapai';
+  }
+ }
+
+ account.history.unshift({time:new Date().toLocaleTimeString('id-ID'),stake,mult,paid,profit});
+ account.history=account.history.slice(0,30);
+ busy=Math.max(0,busy-1);
+ trail.length=0;
+ highlightSlot(slot);
+ persist();refreshUI();renderHistory();renderBoard();
+
+ const profitLabel=profit>=0?`Untung +${fmt(profit)}`:`Rugi -${fmt(Math.abs(profit))}`;
+ setGameMsg(`Masuk ${mult}× • Return ${fmt(paid)} • ${profitLabel}${targetMsg}`);
+
+ if(auto&&account.balance>=Number($('betAmount').value||0))setTimeout(dropBall,480);
+ else if(auto){auto=false;$('autoBtn').textContent='▶ AUTO: OFF'}
+}
+
+function dropBall(){
+ if(!account)return;
+ const fresh=loadAccount(username);
+ if(fresh)account=fresh;
+ if(getBanRemainingMs(account)>0){
+  auto=false;$('autoBtn').textContent='▶ AUTO: OFF';
+  localStorage.removeItem(SESSION_KEY);
+  username='';account=null;closeAllModals();showAuth();
+  setAuthMsg(getBanMessage(fresh));
+  return;
+ }
+ const stake=Math.floor(Number($('betAmount').value));
+ if(!Number.isFinite(stake)||stake<100){setGameMsg('Minimal taruhan Rp 100.');return}
+ if(stake>account.balance){setGameMsg('Saldo tidak cukup.');return}
+
+ const balanceBeforeBet=account.balance;
+ account.balance=Math.round(account.balance-stake);
+ busy++;
+ persist();refreshUI();setGameMsg('Bola sedang memantul…');
+
+ const targetSlot=pickTargetSlot(stake,balanceBeforeBet);
+ const waypoints=buildPlinkoWaypoints(targetSlot);
+ trail.length=0;
+
+ let seg=0,segStart=performance.now();
+ const segDurations=waypoints.slice(0,-1).map((_,i)=>i===0?290:(i===waypoints.length-2?330:370));
+
+ function tick(now){
+  while(seg<segDurations.length && (now-segStart)>=segDurations[seg]){
+   segStart+=segDurations[seg];
+   seg++;
+   if(seg<waypoints.length && waypoints[seg].pinIdx>=0){
+    pinPulses.set(waypoints[seg].pinIdx,now+260);
+   }
+  }
+  if(seg>=segDurations.length){
+   finishBall(stake,targetSlot);
+   return;
+  }
+  const p0=waypoints[seg],p1=waypoints[seg+1];
+  const t=Math.max(0,Math.min(1,(now-segStart)/segDurations[seg]));
+  const easeX=1-Math.pow(1-t,1.45);
+  const bx=p0.x+(p1.x-p0.x)*easeX;
+  const arcLift=seg>0?Math.sin(t*Math.PI)*15:0;
+  const fallY=p0.y+(p1.y-p0.y)*(t*t*0.58+t*0.42);
+  const by=fallY-arcLift;
+
+  trail.push({x:bx,y:by});
+  if(trail.length>11)trail.shift();
+
+  renderBoard({x:bx,y:by});
+  requestAnimationFrame(tick);
+ }
+ requestAnimationFrame(tick);
+}
+
+$('dropBtn').onclick=dropBall;
+$('betAmount').addEventListener('input',refreshUI);
+$('halfBtn').onclick=()=>{$('betAmount').value=Math.max(100,Math.floor((Number($('betAmount').value)||100)/2/100)*100);refreshUI()};
+$('doubleBtn').onclick=()=>{
+ const cur=Math.max(100,Math.floor(Number($('betAmount').value)||100));
+ const maxAllowed=Math.max(100,Math.floor(account.balance));
+ $('betAmount').value=Math.min(maxAllowed,cur*2);
+ refreshUI();
+};
+$('maxBtn').onclick=()=>{$('betAmount').value=Math.max(100,Math.floor(account.balance));refreshUI()};
+document.querySelectorAll('[data-risk]').forEach(b=>b.onclick=()=>{
+ if(busy)return;
+ risk=b.dataset.risk;
+ document.querySelectorAll('[data-risk]').forEach(x=>x.classList.toggle('active',x===b));
+ $('riskLabel').textContent={low:'MUDAH',medium:'SEDANG',high:'SULIT'}[risk];
+ renderMultipliers();refreshUI();
+});
+
+function openModal(which){
+ if(busy){setGameMsg('Tunggu bola selesai sebelum transaksi.');return}
+ modalMode=which;$('walletModal').classList.remove('hidden');$('modalMsg').textContent='';$('modalMsg').style.color='#ffb3a8';
+ $('modalTitle').textContent=which==='deposit'?'Ajukan deposit':'Ajukan penarikan';
+ $('modalDesc').textContent=which==='deposit'?'Masukkan nominal. Saldo bertambah setelah permintaan disetujui.':'Masukkan nominal. Saldo baru berkurang setelah permintaan disetujui.';
+ $('walletAmount').value='';$('depositProof').value='';$('walletType').value='';$('walletNumber').value='';$('walletOwner').value='';
+ $('depositProofWrap').classList.toggle('hidden',which!=='deposit');
+ $('withdrawWalletWrap').classList.toggle('hidden',which!=='withdraw');
+ $('walletAmount').min=which==='withdraw'?'20000':'100';
+ $('walletAmount').placeholder=which==='withdraw'?'Minimal 20000':'Contoh: 20000';
+}
+$('depositBtn').onclick=()=>openModal('deposit');$('withdrawBtn').onclick=()=>openModal('withdraw');
+$('cancelModal').onclick=()=>$('walletModal').classList.add('hidden');
+$('cancelModalTop').onclick=()=>$('walletModal').classList.add('hidden');
+
+async function imageToDataURL(file){
+ return new Promise((resolve,reject)=>{
+  if(!file||!file.type.startsWith('image/')){reject(new Error('Pilih file gambar yang valid.'));return}
+  const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{const max=800,scale=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);resolve(c.toDataURL('image/jpeg',.65))};
+  img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Foto tidak dapat dibaca.'))};img.src=url;
+ });
+}
+$('confirmModal').onclick=async()=>{
+ const amount=Math.floor(Number($('walletAmount').value));
+ if(!Number.isFinite(amount)||amount<(modalMode==='withdraw'?20000:100)){$('modalMsg').textContent=modalMode==='withdraw'?'Minimal penarikan Rp 20.000.':'Minimal nominal Rp 100.';return}
+ if(modalMode==='withdraw'&&amount>account.balance){$('modalMsg').textContent='Saldo tidak mencukupi.';return}
+ let proofImage='';
+ if(modalMode==='deposit'){
+  const file=$('depositProof').files[0];
+  if(!file){$('modalMsg').textContent='Bukti foto deposit wajib diunggah.';return}
+  if(file.size>8*1024*1024){$('modalMsg').textContent='Ukuran foto maksimal 8 MB.';return}
+  try{proofImage=await imageToDataURL(file)}catch(err){$('modalMsg').textContent=err.message;return}
+ }else{
+  if(!$('walletType').value||$('walletNumber').value.trim().length<6||$('walletOwner').value.trim().length<2){$('modalMsg').textContent='Lengkapi jenis e-wallet, nomor, dan nama pemilik.';return}
+ }
+ const txs=getTransactions();
+ const tx={id:'TX'+Date.now()+Math.floor(Math.random()*900+100),username,type:modalMode,amount,status:'pending',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),note:'',proofImage,
+  walletType:modalMode==='withdraw'?$('walletType').value:'',
+  walletNumber:modalMode==='withdraw'?$('walletNumber').value.trim():'',
+  walletOwner:modalMode==='withdraw'?$('walletOwner').value.trim():''
+ };
+ txs.unshift(tx);
+ try{saveTransactions(txs)}catch(e){$('modalMsg').textContent='Penyimpanan penuh. Coba gunakan foto lebih kecil.';return}
+ $('walletModal').classList.add('hidden');renderTransactions();
+ setGameMsg('Permintaan '+(modalMode==='deposit'?'deposit':'penarikan')+' terkirim. Status: PENDING.');
+};
+function statusLabel(s){return s==='approved'?'BERHASIL':s==='rejected'?'DITOLAK':'PENDING'}
+function renderTransactions(){
+ const mine=getTransactions().filter(t=>t.username===username||t.toUsername===username);
+ mine.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+ $('txCount').textContent=mine.length+' transaksi';
+ $('txCountBadge').textContent=mine.length;
+ $('txList').innerHTML=mine.length?mine.slice(0,50).map(t=>{
+  const incoming=t.type==='transfer'&&t.toUsername===username;
+  const type=t.type==='deposit'?'DEPOSIT':t.type==='withdraw'?'PENARIKAN':incoming?'TRANSFER MASUK':'TRANSFER KELUAR';
+  const status=statusLabel(t.status),cls=(t.status==='approved'?(incoming||t.type==='deposit'?'plus':'') :t.status==='rejected'?'minus':'');
+  const other=t.type==='transfer'?`<div style="color:#c3cedc;font-size:10px;margin-top:4px">${incoming?'Dari':'Ke'}: <b>${esc(incoming?t.username:t.toUsername)}</b></div>`:'';
+  return `<div class="history-item" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><b>${type} • ${fmt(t.amount)}</b><b class="${cls}">${status}</b></div><div style="color:#8997aa;font-size:10px;margin-top:5px">${new Date(t.createdAt).toLocaleString('id-ID')} · ${t.id}</div>${other}${t.walletType?`<div style="color:#c3cedc;font-size:10px;margin-top:4px">${esc(t.walletType)} • ${esc(t.walletNumber)} • ${esc(t.walletOwner)}</div>`:''}${t.note?`<div style="color:#c3cedc;font-size:10px;margin-top:4px">Catatan: ${esc(t.note)}</div>`:''}</div>`;
+ }).join(''):'<div class="history-item"><span>Belum ada transaksi</span><span>—</span></div>';
+}
+
+$('confirmTransferBtn').onclick=async()=>{
+ const target=$('transferUsername').value.trim();
+ const amount=Math.floor(Number($('transferAmount').value));
+ const msg=$('transferMsg');msg.style.color='#ffb3a8';
+ if(!target){msg.textContent='Masukkan username penerima.';return}
+ if(!Number.isFinite(amount)||amount<100){msg.textContent='Minimal transfer Rp 100.';return}
+ if(target.toLowerCase()===username.toLowerCase()){msg.textContent='Tidak bisa mengirim saldo ke akun sendiri.';return}
+ if(!cloudEnabled||!fbDb||!dbRefUsers||!dbRefTx){msg.textContent='Firebase belum tersambung. Transfer dibatalkan.';return}
+ const btn=$('confirmTransferBtn');btn.disabled=true;btn.textContent='MEMPROSES...';
+ try{
+  const createdAt=new Date().toISOString();
+  const transferRecord={id:'TR'+Date.now()+Math.floor(Math.random()*900+100),username,type:'transfer',toUsername:target,amount,status:'approved',createdAt,updatedAt:createdAt,note:'Transfer saldo berhasil'};
+  let transferError='';
+  // Gunakan jalur users yang sama dengan login/register, bukan membaca parent DB_ROOT.
+  const result=await runTransaction(dbRefUsers,current=>{
+   transferError='';
+   if(!current||typeof current!=='object'){transferError='Data akun pemain belum tersedia di Firebase.';return;}
+   const all={...current};
+   const senderKey=Object.keys(all).find(k=>k.toLowerCase()===username.toLowerCase());
+   const receiverKey=Object.keys(all).find(k=>k.toLowerCase()===target.toLowerCase());
+   if(!senderKey||!all[senderKey]){transferError='Data akun pengirim tidak ditemukan. Coba login ulang.';return;}
+   if(!receiverKey||!all[receiverKey]){transferError='Username penerima tidak ditemukan. Pastikan username sama persis dengan akun yang terdaftar.';return;}
+   const sender={...all[senderKey]},receiver={...all[receiverKey]};
+   const senderBalance=Math.max(0,Math.round(Number(sender.balance)||0));
+   if(senderBalance<amount){transferError='Saldo kamu tidak mencukupi.';return;}
+   sender.balance=senderBalance-amount;
+   receiver.balance=Math.max(0,Math.round(Number(receiver.balance)||0))+amount;
+   all[senderKey]=sender;all[receiverKey]=receiver;
+   return all;
+  });
+  if(!result.committed){throw new Error(transferError||'Transfer tidak berhasil disimpan. Coba lagi.');}
+  const savedUsers=result.snapshot.val()||{};
+  writeLocalUsers(savedUsers);
+  account=normalizeAccount(savedUsers[username]||savedUsers[Object.keys(savedUsers).find(k=>k.toLowerCase()===username.toLowerCase())]);
+  // Simpan nota di jalur transactions dedicata.
+  let noteError='';
+  const txResult=await runTransaction(dbRefTx,current=>{
+   const list=Array.isArray(current)?current.slice():(current&&typeof current==='object'?Object.values(current):[]);
+   if(!list.some(t=>t&&t.id===transferRecord.id))list.unshift(transferRecord);
+   return list;
+  });
+  if(txResult.committed){
+   const savedTx=txResult.snapshot.val();
+   writeLocalTx(Array.isArray(savedTx)?savedTx:(savedTx&&typeof savedTx==='object'?Object.values(savedTx):[]));
+  }else{noteError=' Saldo sudah terkirim, tetapi nota belum berhasil disimpan.';}
+  refreshUI();renderTransactions();renderAdminAllIfAvailable();
+  msg.style.color='#4ee69a';msg.textContent='Transfer berhasil dikirim.'+noteError;
+  showToast(`Berhasil mengirim ${fmt(amount)} ke ${transferRecord.toUsername}.`);
+  if(!noteError)setTimeout(()=>$('transferModal').classList.add('hidden'),700);
+ }catch(err){msg.textContent=err.message||'Transfer gagal. Coba lagi.';}
+ finally{btn.disabled=false;btn.textContent='KIRIM SALDO';}
+};
+function renderAdminAllIfAvailable(){if(!$('adminView').classList.contains('hidden'))renderAdminAll()}
+
+$('autoBtn').onclick=()=>{auto=!auto;$('autoBtn').textContent=auto?'Ⅱ AUTO: ON':'▶ AUTO: OFF';if(auto&&!busy)dropBall()};
+$('soundBtn').onclick=()=>{sound=!sound;$('soundBtn').textContent='♫ Suara: '+(sound?'ON':'OFF');setGameMsg('Audio belum diaktifkan pada versi ini.')};
+$('logoutBtn').onclick=async()=>{if(busy){setGameMsg('Tunggu bola selesai sebelum keluar.');return}persist();try{if(fbAuth)await signOut(fbAuth)}catch(e){}localStorage.removeItem(SESSION_KEY);username='';account=null;closeAllModals();showAuth();$('passInput').value='';setAuthMsg('Kamu sudah keluar.',true)};
+
+/* ==================== LOGIKA ADMIN DASHBOARD ==================== */
+function showToast(msg){
+ const el=$('toast');el.textContent=msg;el.classList.remove('hidden');
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.add('hidden'),3200);
+}
+function readAdminUsers(){
+ const raw=users();
+ for(const k of Object.keys(raw)){
+  raw[k]=normalizeAccount(raw[k]);
+ }
+ return raw;
+}
+function admStatusBadge(s){return `<span class="status ${s}">${s==='pending'?'PENDING':s==='approved'?'BERHASIL / ACC':'DITOLAK'}</span>`}
+
+$('logoutAdmin').onclick=()=>{
+ sessionStorage.removeItem('plinko_admin_session');
+ $('userInput').value='';
+ $('passInput').value='';
+ setAuthMsg('Keluar dari sesi.',true);
+ showAuth();
+};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+ activeTab=b.dataset.tab;
+ document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));
+ $('transactionsPanel').classList.toggle('hidden',activeTab!=='transactions');
+ $('playersPanel').classList.toggle('hidden',activeTab!=='players');
+ renderAdminAll();
+});
+$('txFilter').onchange=renderAdminTransactions;
+$('playerSearch').oninput=renderAdminPlayers;
+
+document.querySelectorAll('[data-close-adm]').forEach(btn=>btn.onclick=()=>$(btn.dataset.closeAdm).classList.add('hidden'));
+['recentModal','proofModal','banModal'].forEach(id=>{
+ $(id).addEventListener('click',e=>{if(e.target===$(id))$(id).classList.add('hidden')});
+});
+$('openRecentModalBtn').onclick=()=>{renderAdminRecent();$('recentModal').classList.remove('hidden')};
+
+function renderAdminAll(){renderAdminStats();renderAdminTransactions();renderAdminPlayers();renderAdminRecent()}
+function renderAdminRecent(){
+ const list=getTransactions().slice().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).slice(0,10);
+ $('recentBadge').textContent=list.length;
+ $('recentRows').innerHTML=list.length?list.map(t=>`<tr><td>${new Date(t.createdAt).toLocaleString('id-ID')}</td><td><b>${esc(t.username)}</b></td><td>${t.type==='deposit'?'DEPOSIT':t.type==='withdraw'?'PENARIKAN':'TRANSFER'}</td><td>${fmt(t.amount)}</td><td>${admStatusBadge(t.status)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">Belum ada transaksi terbaru.</td></tr>';
+}
+function renderAdminStats(){
+ let u=readAdminUsers(),tx=getTransactions();
+ $('playerCount').textContent=Object.keys(u).length;
+ $('pendingCount').textContent=tx.filter(t=>t.status==='pending').length;
+ $('depositSum').textContent=fmt(tx.filter(t=>t.type==='deposit'&&t.status==='approved').reduce((a,t)=>a+t.amount,0));
+ $('withdrawSum').textContent=fmt(tx.filter(t=>t.type==='withdraw'&&t.status==='approved').reduce((a,t)=>a+t.amount,0));
+}
+function renderAdminTransactions(){
+ const filter=$('txFilter').value;
+ let list=getTransactions().filter(t=>filter==='all'||t.status===filter);
+ list.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+ $('txRows').innerHTML=list.length?list.map(t=>`<tr>
+  <td>${new Date(t.createdAt).toLocaleString('id-ID')}</td>
+  <td><b>${esc(t.username)}</b></td>
+  <td>${t.type==='deposit'?'DEPOSIT':t.type==='withdraw'?'PENARIKAN':'TRANSFER'}</td>
+  <td><b>${fmt(t.amount)}</b></td>
+  <td>${t.type==='deposit'
+   ?(t.proofImage
+     ?`<div class="proof-thumb-box"><img src="${t.proofImage}" alt="Bukti deposit" data-open-proof="${esc(t.id)}"><button type="button" class="view-proof-btn" data-open-proof="${esc(t.id)}">🔍 Lihat Full</button></div>`
+     :'<span class="muted">Tidak ada foto</span>')
+   :t.type==='transfer'?`<b>Ke: ${esc(t.toUsername||'-')}</b>`:`<b>${esc(t.walletType||'-')}</b><div class="muted">${esc(t.walletNumber||'-')}<br>${esc(t.walletOwner||'-')}</div>`}</td>
+  <td>${admStatusBadge(t.status)}${t.note?`<div class="muted">${esc(t.note)}</div>`:''}</td>
+  <td>${t.status==='pending'?`<div class="actions"><button class="approve" data-action="approve" data-id="${esc(t.id)}">ACC</button><button class="reject" data-action="reject" data-id="${esc(t.id)}">TOLAK</button></div>`:'<span class="muted">Selesai</span>'}</td>
+ </tr>`).join(''):'<tr><td colspan="7" class="empty">Belum ada permintaan transaksi.</td></tr>';
+
+ $('txRows').querySelectorAll('button[data-action]').forEach(b=>b.onclick=()=>decideTx(b.dataset.id,b.dataset.action));
+ $('txRows').querySelectorAll('[data-open-proof]').forEach(el=>el.onclick=()=>{
+  const tx=getTransactions().find(x=>x.id===el.dataset.openProof);
+  if(!tx||!tx.proofImage)return;
+  $('proofModalTitle').textContent=`Bukti Deposit • ${tx.username} (${fmt(tx.amount)})`;
+  $('proofFullImg').src=tx.proofImage;
+  $('proofModal').classList.remove('hidden');
+ });
+}
+function decideTx(id,action){
+ let txs=getTransactions(),idx=txs.findIndex(t=>t.id===id);if(idx<0)return;let tx=txs[idx];if(tx.status!=='pending')return;
+ let all=readAdminUsers(),a=all[tx.username];if(!a){alert('Akun pemain tidak ditemukan.');return}
+ if(action==='approve'){
+  if(tx.type==='deposit'){
+   a.balance=Math.round((Number(a.balance)||0)+Number(tx.amount));
+   a.totalDeposited=Math.max(10000,Math.round((Number(a.totalDeposited)||10000)+Number(tx.amount)));
+  }else{
+   if((Number(a.balance)||0)<Number(tx.amount)){alert('Saldo pemain sudah tidak cukup untuk menyetujui penarikan ini.');return}
+   a.balance=Math.round(Number(a.balance)-Number(tx.amount));
+  }
+  tx.status='approved';tx.note='Disetujui admin';
+ }else{tx.status='rejected';tx.note='Ditolak admin'}
+ tx.updatedAt=new Date().toISOString();all[tx.username]=a;saveUsers(all);txs[idx]=tx;saveTransactions(txs);renderAdminAll();
+}
+
+function isBanned(a){
+ if(!a||!a.banUntil)return false;
+ if(a.banUntil==='permanent')return true;
+ return Number(a.banUntil)>Date.now();
+}
+function banInfoText(a){
+ if(!isBanned(a))return '';
+ if(a.banUntil==='permanent')return 'PERMANEN';
+ const remMs=Number(a.banUntil)-Date.now();
+ const mins=Math.ceil(remMs/60000);
+ if(mins<60)return mins+' menit lagi';
+ const hrs=Math.floor(mins/60);
+ const remM=mins%60;
+ if(hrs<24)return hrs+' jam'+(remM?' '+remM+' mnt':'')+' lagi';
+ const days=Math.floor(hrs/24);
+ const remH=hrs%24;
+ return days+' hari'+(remH?' '+remH+' jam':'')+' lagi';
+}
+$('banDurationType').onchange=()=>{
+ const t=$('banDurationType').value;
+ $('banDurationValueWrap').classList.toggle('hidden',t==='permanent');
+ $('banDurationLabel').textContent=t==='days'?'JUMLAH HARI':'JUMLAH JAM';
+};
+$('confirmBanBtn').onclick=()=>{
+ if(!selectedBanUser)return;
+ const type=$('banDurationType').value;
+ const rawVal=Math.floor(Number($('banDurationValue').value||0));
+ if(type!=='permanent'&&(!Number.isFinite(rawVal)||rawVal<1)){
+  alert('Masukkan durasi minimal 1.');
+  return;
+ }
+ const all=readAdminUsers();
+ if(!all[selectedBanUser])return;
+ if(type==='permanent'){
+  all[selectedBanUser].banUntil='permanent';
+ }else if(type==='days'){
+  all[selectedBanUser].banUntil=Date.now()+(rawVal*24*60*60*1000);
+ }else{
+  all[selectedBanUser].banUntil=Date.now()+(rawVal*60*60*1000);
+ }
+ all[selectedBanUser].banReason=$('banReasonInput').value.trim();
+ saveUsers(all);
+ $('banModal').classList.add('hidden');
+ renderAdminPlayers();
+ showToast(`Pemain ${selectedBanUser} berhasil dibanned.`);
+};
+
+function renderAdminPlayers(){
+ if(document.activeElement && $('playersPanel').contains(document.activeElement) && document.activeElement.tagName==='INPUT')return;
+ let all=readAdminUsers(),query=$('playerSearch').value.trim().toLowerCase();
+ let rows=Object.entries(all).filter(([u])=>u.toLowerCase().includes(query));
+ $('playerRows').innerHTML=rows.length?rows.map(([u,a])=>{
+  const target=a.winTarget;
+  const prog=a.winProgress;
+  const pct=target>0?Math.min(100,Math.floor((prog/target)*100)):0;
+  const banned=isBanned(a);
+  const modeHtml=banned
+   ?`<span class="badge-ban">DIBANNED (${esc(banInfoText(a))})</span>`
+   :(target>0
+    ?`<span class="badge-mode mode-boost">DIKASIH MENANG</span>`
+    :`<span class="badge-mode mode-normal">RTP AWAL 60%</span>`);
+  const progHtml=target>0
+   ?`<div class="prog-box"><div class="prog-top"><span style="color:#67edac">${fmt(prog)} / ${fmt(target)}</span><span style="color:#ffbf55">${pct}%</span></div><div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div></div>`
+   :`<span class="muted">0% (Normal 60%)</span>`;
+  const banBtnHtml=banned
+   ?`<button class="unban-btn" type="button" data-unban-user="${esc(u)}">UNBAN</button>`
+   :`<button class="ban-btn" type="button" data-open-ban="${esc(u)}">BAN</button>`;
+  return `<tr>
+   <td><b>${esc(u)}</b><div class="muted">${a.createdAt?new Date(a.createdAt).toLocaleDateString('id-ID'):'Akun lokal'}</div>${a.banReason?`<div class="muted" style="color:#ff9aa4">Alasan: ${esc(a.banReason)}</div>`:''}</td>
+   <td><b>${fmt(a.balance)}</b></td>
+   <td><div style="display:flex;gap:5px;align-items:center"><input class="adm-input" type="number" min="1" step="any" placeholder="Nominal Rp" data-add-bal-input="${esc(u)}" style="width:115px"><button class="apply-btn add-bal-btn" type="button" data-add-bal-btn="${esc(u)}">+ SALDO</button></div></td>
+   <td>${fmt(a.totalWager)}</td>
+   <td>${fmt(a.totalPaid)}</td>
+   <td>${modeHtml}</td>
+   <td><input class="adm-input" aria-label="Kasih kemenangan ${esc(u)}" type="number" min="0" step="1000" value="${target}" placeholder="Contoh: 80000" data-target-user="${esc(u)}" style="width:145px"></td>
+   <td>${progHtml}</td>
+   <td><button class="apply-btn" type="button" data-apply-target="${esc(u)}">APPLY</button></td>
+   <td>${banBtnHtml}</td>
+   <td><input class="adm-input" type="password" minlength="4" placeholder="Password baru" data-new-pass="${esc(u)}" style="width:125px"></td>
+   <td><button class="reset-btn" type="button" data-reset-pass="${esc(u)}">RESET</button></td>
+   <td><button class="reject" type="button" data-delete-player="${esc(u)}">HAPUS</button></td>
+  </tr>`;
+ }).join(''):'<tr><td colspan="13" class="empty">Pemain belum terdaftar.</td></tr>';
+
+ $('playerRows').querySelectorAll('button[data-add-bal-btn]').forEach(b=>b.onclick=()=>{
+  const u=b.dataset.addBalBtn;
+  const inp=$('playerRows').querySelector(`[data-add-bal-input="${CSS.escape(u)}"]`);
+  const addVal=Number(inp?.value||0);
+  if(!Number.isFinite(addVal)||addVal<=0){alert('Masukkan nominal tambah saldo lebih dari 0.');return}
+  const all=readAdminUsers();if(!all[u]){alert('Pemain tidak ditemukan.');return}
+  all[u].balance=Math.round((Number(all[u].balance)||0)+addVal);
+  all[u].totalDeposited=Math.max(10000,Math.round((Number(all[u].totalDeposited)||10000)+addVal));
+  saveUsers(all);renderAdminPlayers();renderAdminStats();
+  showToast(`Saldo ${u} ditambah +${fmt(addVal)}.`);
+ });
+
+ $('playerRows').querySelectorAll('button[data-open-ban]').forEach(b=>b.onclick=()=>{
+  selectedBanUser=b.dataset.openBan;
+  $('banTargetName').textContent=selectedBanUser;
+  $('banDurationType').value='hours';
+  $('banDurationValueWrap').classList.remove('hidden');
+  $('banDurationLabel').textContent='JUMLAH JAM';
+  $('banDurationValue').value='1';
+  $('banReasonInput').value='';
+  $('banModal').classList.remove('hidden');
+ });
+
+ $('playerRows').querySelectorAll('button[data-unban-user]').forEach(b=>b.onclick=()=>{
+  const u=b.dataset.unbanUser;
+  const all=readAdminUsers();if(!all[u])return;
+  all[u].banUntil=null;all[u].banReason='';
+  saveUsers(all);renderAdminPlayers();
+  showToast(`Ban pemain ${u} dicabut.`);
+ });
+
+ $('playerRows').querySelectorAll('button[data-apply-target]').forEach(b=>b.onclick=()=>{
+  const u=b.dataset.applyTarget;
+  const targetField=$('playerRows').querySelector(`[data-target-user="${CSS.escape(u)}"]`);
+  const targetVal=Math.round(Number(targetField?.value||0));
+  if(!Number.isFinite(targetVal)||targetVal<0){alert('Masukkan nominal rupiah yang valid (minimal 0).');return}
+  const all=readAdminUsers();if(!all[u]){alert('Pemain tidak ditemukan.');return}
+  all[u].winTarget=targetVal;
+  all[u].winProgress=0;
+  all[u].targetBaseBalance=targetVal>0?Math.round(Number(all[u].balance)||0):0;
+  all[u].adminRtp=targetVal>0?92:60;
+  saveUsers(all);renderAdminPlayers();
+  if(targetVal>0){
+   showToast(`Target menang ${u} diset: ${fmt(targetVal)} (Maks saldo ${fmt(all[u].targetBaseBalance+targetVal)})`);
+  }else{
+   showToast(`Target ${u} dinonaktifkan • Kembali ke RTP awal 60%`);
+  }
+ });
+
+ $('playerRows').querySelectorAll('button[data-delete-player]').forEach(b=>b.onclick=()=>{
+  const u=b.dataset.deletePlayer;
+  if(!users()[u]){showToast('Pemain tidak ditemukan.');return}
+  const typed=prompt(`HAPUS PERMANEN PEMAIN "${u}"?
+Data profil dan riwayat transaksinya akan dihapus dari database aplikasi.
+Ketik KONFIRMASI untuk melanjutkan:`);
+  if(typed!=='KONFIRMASI'){if(typed!==null)showToast('Konfirmasi tidak cocok. Pemain tidak dihapus.');return}
+  const all=readAdminUsers();
+  if(!all[u]){showToast('Pemain tidak ditemukan.');return}
+  delete all[u];
+  saveUsers(all);
+  const txs=getTransactions().filter(t=>t.username!==u);
+  saveTransactions(txs);
+  renderAdminAll();
+  showToast(`Data pemain ${u} berhasil dihapus dari database aplikasi.`);
+ });
+
+ $('playerRows').querySelectorAll('button[data-reset-pass]').forEach(b=>b.onclick=()=>{
+  const u=b.dataset.resetPass;
+  const field=$('playerRows').querySelector(`[data-new-pass="${CSS.escape(u)}"]`);
+  const next=field?.value||'';
+  if(next.length<4){alert('Password baru minimal 4 karakter.');return}
+  const all=readAdminUsers();if(!all[u]){alert('Pemain tidak ditemukan.');return}
+  all[u].password=next;saveUsers(all);renderAdminPlayers();
+  showToast('Password pemain '+u+' berhasil diganti.');
+ });
+}
+
+window.addEventListener('beforeunload',persist);
+window.addEventListener('storage',syncActiveViewFromData);
+window.addEventListener('focus',syncActiveViewFromData);
+setInterval(()=>{if(!$('gameView').classList.contains('hidden'))$('clockText').textContent=new Date().toLocaleTimeString('id-ID')},1000);
+
+connectCloudFromConfig();
+renderBoard();renderMultipliers();if(!restoreSession())showAuth();
+})();
+</script>
+</body>
+</html>
